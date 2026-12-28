@@ -1,0 +1,28 @@
+{
+  "name": "Mind Chimes Bookshop",
+  "tagline": "Where Words and Readers Resonate",
+  "description": "An independent bookshop in downtown Three Lakes, Wisconsin — offering thoughtfully curated books for all ages, Rishi loose-leaf teas, stationery, and nearly-new reads.",
+  "siteUrl": "https://www.mindchimesbookshop.com",
+  "inStoreOfferings": [
+    {
+      "title": "Curated Books for All Ages",
+      "summary": "Literary fiction, Northwoods nonfiction, mysteries, poetry, and a vibrant children’s corner.",
+      "detail": "Every shelf is chosen with care for curious readers — from acclaimed contemporary fiction and regional Wisconsin history to picture books and young adult favorites."
+    },
+    {
+      "title": "Rishi Loose-Leaf Teas",
+      "summary": "Served warm in the shop, brewed to go, or packaged with teaware for home.",
+      "detail": "As a proud purveyor of Rishi Tea & Botanicals, we brew fresh loose-leaf cups to enjoy while you browse and stock packaged blends and teaware for your own reading rituals."
+    },
+    {
+      "title": "Journals & Stationery",
+      "summary": "Tactile notebooks, greeting cards, and thoughtful paper goods.",
+      "detail": "Pair your next read with fine journals, artful note cards, bookmarks, and literary gifts curated for writers, letter-senders, and notebook collectors."
+    },
+    {
+      "title": "Nearly-New Books",
+      "summary": "Overstocked and gently read titles in excellent condition.",
+      "detail": "Discover hidden gems at friendly prices in our rotating nearly-new section. Please note that we no longer purchase used books directly from customers."
+    }
+  ]
+}

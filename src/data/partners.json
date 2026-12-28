@@ -1,0 +1,34 @@
+{
+  "partners": [
+    {
+      "id": "bookshop",
+      "name": "Bookshop.org",
+      "eyebrow": "Print Books & Curated Lists",
+      "tagline": "Order physical books online and ship straight to your door.",
+      "description": "Browse millions of titles, new releases, and hand-picked reading lists through our Bookshop.org storefront. Every order placed through our link directly supports Mind Chimes Bookshop.",
+      "highlights": [
+        "Ships anywhere in the United States",
+        "Full profit margin credited to Mind Chimes",
+        "Browse curated lists, bestsellers, and gift ideas"
+      ],
+      "ctaLabel": "Shop Print Books on Bookshop.org",
+      "url": "https://bookshop.org/shop/mindchimesbookshop",
+      "accent": "sage"
+    },
+    {
+      "id": "libro",
+      "name": "Libro.fm",
+      "eyebrow": "Independent Audiobooks",
+      "tagline": "Listen to DRM-free audiobooks while supporting your local bookshop.",
+      "description": "Choose from hundreds of thousands of audiobooks with flexible monthly memberships or single-title purchases — with Mind Chimes Bookshop selected as your local independent bookstore.",
+      "highlights": [
+        "DRM-free audiobooks you truly own",
+        "Monthly memberships, gift bundles, and a la carte titles",
+        "Every credit and purchase supports Mind Chimes"
+      ],
+      "ctaLabel": "Explore Audiobooks on Libro.fm",
+      "url": "https://libro.fm/explore?bookstore=mindchimes",
+      "accent": "brass"
+    }
+  ]
+}

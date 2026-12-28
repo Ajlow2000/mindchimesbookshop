@@ -39,7 +39,7 @@ const daySchemaNames: Record<string, string> = {
 };
 
 const openingHoursSpecification = SCHEDULE_CONFIG.regularHours
-  .filter((d) => d.open && d.close)
+  .filter((d) => !d.closed && d.open && d.close)
   .map((d) => ({
     '@type': 'OpeningHoursSpecification',
     dayOfWeek: daySchemaNames[d.day],
@@ -97,8 +97,10 @@ const structuredData = {
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to main content</a>
-    <AnnouncementBar />
-    <SiteHeader />
+    <div class="site-top-bar">
+      <AnnouncementBar />
+      <SiteHeader />
+    </div>
     <main id="main">
       <slot />
     </main>
@@ -106,7 +108,6 @@ const structuredData = {
 
     <script>
       import {
-        getBannerNotice,
         getShopStatus,
         getUpcomingHolidays,
         getWeeklyScheduleRows,
@@ -117,7 +118,6 @@ const structuredData = {
 
       const now = new Date();
       const status = getShopStatus(now, SCHEDULE_CONFIG);
-      const banner = getBannerNotice(now, SCHEDULE_CONFIG, 14);
       const weeklyRows = getWeeklyScheduleRows(now, SCHEDULE_CONFIG);
       const upcomingHolidays = getUpcomingHolidays(now, SCHEDULE_CONFIG);
 
@@ -129,20 +129,6 @@ const structuredData = {
         if (badgeEl) badgeEl.textContent = status.badgeText;
         if (detailEl) detailEl.textContent = status.detailText;
       });
-
-      // Update top announcement bar dynamically for current date
-      const bar = document.querySelector<HTMLElement>('[data-announcement-bar]');
-      if (bar) {
-        if (banner) {
-          bar.hidden = false;
-          const labelEl = bar.querySelector<HTMLElement>('[data-banner-label]');
-          const textEl = bar.querySelector<HTMLElement>('[data-banner-text]');
-          if (labelEl) labelEl.textContent = banner.label;
-          if (textEl) textEl.textContent = banner.text;
-        } else {
-          bar.hidden = true;
-        }
-      }
 
       // Highlight today's row & reflect any active seasonal schedule
       weeklyRows.forEach((row) => {

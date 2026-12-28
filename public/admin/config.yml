@@ -1,0 +1,304 @@
+backend:
+  name: github
+  repo: Ajlow2000/mindchimesbookshop
+  branch: main
+  # For one-click GitHub OAuth sign-in for non-technical editors, deploy the
+  # official Sveltia CMS Authenticator (e.g., free Cloudflare Worker) and set:
+  # base_url: https://your-oauth-worker.workers.dev
+
+site_url: https://www.mindchimesbookshop.com
+display_url: https://www.mindchimesbookshop.com
+logo_url: /favicon.svg
+
+media_folder: src/assets
+public_folder: /assets
+
+collections:
+  - name: bookshop
+    label: Bookshop Content
+    editor:
+      preview: false
+    files:
+      - name: banner
+        label: Announcement Banner
+        file: src/data/banner.json
+        format: json
+        fields:
+          - label: Show Banner
+            name: enabled
+            widget: boolean
+            default: false
+            hint: Turn on to display a banner across the very top of the website.
+          - label: Tag / Badge (Optional)
+            name: label
+            widget: string
+            default: Shop Update
+            required: false
+            hint: Short pill label shown next to the message (e.g., "Weather Alert", "Holiday Hours", "Shop Update").
+          - label: Message
+            name: message
+            widget: text
+            required: false
+            hint: Main announcement text shown in the banner.
+          - label: Link Text (Optional)
+            name: linkText
+            widget: string
+            required: false
+            hint: Optional link label on the right side of the banner (e.g., "View hours"). Leave blank for no link.
+          - label: Link Destination (Optional)
+            name: linkHref
+            widget: string
+            required: false
+            hint: Section shortcut (e.g., "#hours", "#holidays", "#shop-online") or full https:// URL.
+
+      - name: hours
+        label: Hours & Holidays
+        file: src/data/hours.json
+        format: json
+        fields:
+          - label: Regular Hours Summary
+            name: regularSummary
+            widget: string
+            hint: Short summary shown on the hero photo and footer (e.g., "Tuesday – Saturday, 10:00 AM – 4:00 PM").
+
+          - label: Holiday & Special Hours
+            name: holidaySchedule
+            widget: list
+            summary: '{{fields.label}} ({{fields.startDate}} — {{fields.status}})'
+            hint: Past holidays hide automatically from the schedule list on the site.
+            fields:
+              - label: Holiday / Closure Name
+                name: label
+                widget: string
+                hint: e.g., "Thanksgiving Break", "Christmas Eve", "Snow Day"
+              - label: Start Date
+                name: startDate
+                widget: datetime
+                format: 'YYYY-MM-DD'
+                date_format: 'YYYY-MM-DD'
+                time_format: false
+              - label: End Date
+                name: endDate
+                widget: datetime
+                format: 'YYYY-MM-DD'
+                date_format: 'YYYY-MM-DD'
+                time_format: false
+                hint: Same as Start Date for a single-day holiday.
+              - label: Status
+                name: status
+                widget: select
+                default: closed
+                options:
+                  - { label: Closed All Day, value: closed }
+                  - { label: Modified Hours, value: modified }
+              - label: Opening Time (Modified Hours Only)
+                name: open
+                widget: datetime
+                format: 'HH:mm'
+                date_format: false
+                time_format: 'HH:mm'
+                required: false
+              - label: Closing Time (Modified Hours Only)
+                name: close
+                widget: datetime
+                format: 'HH:mm'
+                date_format: false
+                time_format: 'HH:mm'
+                required: false
+              - label: Customer Note
+                name: note
+                widget: string
+                required: false
+                hint: Optional helpful message (e.g., "Reopening Tuesday at 10:00 AM").
+
+          - label: Regular Weekly Hours
+            name: regularHours
+            widget: list
+            allow_add: false
+            allow_delete: false
+            summary: '{{fields.label}}'
+            fields:
+              - label: Day Key
+                name: day
+                widget: hidden
+              - label: Day
+                name: label
+                widget: string
+              - label: Short Label
+                name: shortLabel
+                widget: hidden
+              - label: Closed
+                name: closed
+                widget: boolean
+                default: false
+              - label: Open Time
+                name: open
+                widget: datetime
+                format: 'HH:mm'
+                date_format: false
+                time_format: 'HH:mm'
+                required: false
+              - label: Close Time
+                name: close
+                widget: datetime
+                format: 'HH:mm'
+                date_format: false
+                time_format: 'HH:mm'
+                required: false
+
+          - label: Seasonal Schedule Overrides
+            name: seasonalSchedules
+            widget: list
+            required: false
+            summary: '{{fields.label}} ({{fields.startDate}} to {{fields.endDate}})'
+            hint: Optional date-bounded seasonal hours (for example, Winter Hours).
+            fields:
+              - label: Season Name
+                name: label
+                widget: string
+                hint: e.g., "Winter Hours"
+              - label: Start Date
+                name: startDate
+                widget: datetime
+                format: 'YYYY-MM-DD'
+                date_format: 'YYYY-MM-DD'
+                time_format: false
+              - label: End Date
+                name: endDate
+                widget: datetime
+                format: 'YYYY-MM-DD'
+                date_format: 'YYYY-MM-DD'
+                time_format: false
+              - label: Seasonal Note
+                name: note
+                widget: string
+                required: false
+                hint: e.g., "Open Tuesday, Wednesday, and Saturday through March."
+              - label: Day Overrides
+                name: overrides
+                widget: list
+                summary: '{{fields.day}}'
+                fields:
+                  - label: Day of Week
+                    name: day
+                    widget: select
+                    options:
+                      - { label: Monday, value: monday }
+                      - { label: Tuesday, value: tuesday }
+                      - { label: Wednesday, value: wednesday }
+                      - { label: Thursday, value: thursday }
+                      - { label: Friday, value: friday }
+                      - { label: Saturday, value: saturday }
+                      - { label: Sunday, value: sunday }
+                  - label: Closed
+                    name: closed
+                    widget: boolean
+                    default: false
+                  - label: Open Time
+                    name: open
+                    widget: datetime
+                    format: 'HH:mm'
+                    date_format: false
+                    time_format: 'HH:mm'
+                    required: false
+                  - label: Close Time
+                    name: close
+                    widget: datetime
+                    format: 'HH:mm'
+                    date_format: false
+                    time_format: 'HH:mm'
+                    required: false
+
+          - label: Timezone (IANA)
+            name: timezone
+            widget: string
+            default: America/Chicago
+          - label: Timezone Display Label
+            name: timezoneLabel
+            widget: string
+            default: Central Time
+
+      - name: shop
+        label: Shop Info
+        file: src/data/shop.json
+        format: json
+        fields:
+          - { label: Shop Name, name: name, widget: string }
+          - { label: Tagline, name: tagline, widget: string }
+          - { label: Site Description (SEO), name: description, widget: text }
+          - { label: Website URL, name: siteUrl, widget: string }
+          - label: In-Store Offerings
+            name: inStoreOfferings
+            widget: list
+            summary: '{{fields.title}}'
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Short Summary, name: summary, widget: string }
+              - { label: Full Description, name: detail, widget: text }
+
+      - name: contact
+        label: Contact & Location
+        file: src/data/contact.json
+        format: json
+        fields:
+          - label: Contact Info
+            name: contact
+            widget: object
+            fields:
+              - { label: Phone Number, name: phoneDisplay, widget: string }
+              - { label: Email Address, name: email, widget: string }
+
+          - label: Address
+            name: address
+            widget: object
+            fields:
+              - { label: Street Address, name: street, widget: string }
+              - { label: PO Box, name: poBox, widget: string }
+              - { label: City, name: city, widget: string }
+              - { label: State, name: state, widget: string }
+              - { label: ZIP Code, name: zip, widget: string }
+              - { label: Country, name: country, widget: string, default: US }
+              - { label: Neighborhood Label, name: neighborhood, widget: string }
+
+          - label: Map Coordinates
+            name: coordinates
+            widget: object
+            fields:
+              - { label: Latitude, name: lat, widget: number, value_type: float }
+              - { label: Longitude, name: lng, widget: number, value_type: float }
+
+          - label: Local Community Link
+            name: community
+            widget: object
+            fields:
+              - { label: Organization Name, name: chamberName, widget: string }
+              - { label: Website URL, name: chamberUrl, widget: string }
+
+      - name: partners
+        label: Online Partners
+        file: src/data/partners.json
+        format: json
+        fields:
+          - label: Online Ordering Partners
+            name: partners
+            widget: list
+            summary: '{{fields.name}} — {{fields.eyebrow}}'
+            fields:
+              - label: Partner Key
+                name: id
+                widget: select
+                options: [bookshop, libro]
+              - { label: Name, name: name, widget: string }
+              - { label: Category Label, name: eyebrow, widget: string }
+              - { label: Short Tagline, name: tagline, widget: string }
+              - { label: Description, name: description, widget: text }
+              - label: Highlights
+                name: highlights
+                widget: list
+                field: { label: Point, name: item, widget: string }
+              - { label: Button Label, name: ctaLabel, widget: string }
+              - { label: Storefront URL, name: url, widget: string }
+              - label: Card Accent
+                name: accent
+                widget: select
+                options: [sage, brass]

@@ -4,6 +4,7 @@ import {
   type DayKey,
   type HolidayNotice,
   type ScheduleConfig,
+  type SeasonalDayOverride,
   type SeasonalSchedule,
 } from '../data/hours.ts';
 
@@ -74,11 +75,22 @@ export interface WeeklyScheduleRow {
   isModifiedBySeason: boolean;
 }
 
-export interface BannerNotice {
-  kind: 'holiday' | 'seasonal';
-  label: string;
-  text: string;
-  isActive: boolean;
+/** Normalize CMS time strings (treats "", null, undefined, or closed=true as null). */
+export function normalizeTime(value?: string | null, closed?: boolean): string | null {
+  if (closed) return null;
+  if (!value) return null;
+  const trimmed = value.trim();
+  return /^\d{1,2}:\d{2}$/.test(trimmed) ? trimmed : null;
+}
+
+function normalizePair(
+  open?: string | null,
+  close?: string | null,
+  closed?: boolean,
+): { open: string | null; close: string | null } {
+  const o = normalizeTime(open, closed);
+  const c = normalizeTime(close, closed);
+  return o && c ? { open: o, close: c } : { open: null, close: null };
 }
 
 export function parseMinutes(hhmm: string): number {
@@ -94,9 +106,13 @@ export function formatTime12h(hhmm: string): string {
   return `${hour12}${minuteStr} ${period}`;
 }
 
-export function formatHoursRange(open: string | null, close: string | null): string {
-  if (!open || !close) return 'Closed';
-  return `${formatTime12h(open)} – ${formatTime12h(close)}`;
+export function formatHoursRange(
+  open?: string | null,
+  close?: string | null,
+): string {
+  const pair = normalizePair(open, close);
+  if (!pair.open || !pair.close) return 'Closed';
+  return `${formatTime12h(pair.open)} – ${formatTime12h(pair.close)}`;
 }
 
 export function formatDateKey(dateKey: string, includeYear = true): string {
@@ -106,20 +122,21 @@ export function formatDateKey(dateKey: string, includeYear = true): string {
   return includeYear ? `${monthName} ${day}, ${yearStr}` : `${monthName} ${day}`;
 }
 
-export function formatDateRange(startDate: string, endDate: string): string {
-  if (startDate === endDate) {
+export function formatDateRange(startDate: string, endDate?: string): string {
+  const effectiveEnd = endDate && endDate.trim() ? endDate : startDate;
+  if (startDate === effectiveEnd) {
     return formatDateKey(startDate, true);
   }
   const [startYear, startMonth] = startDate.split('-');
-  const [endYear, endMonth] = endDate.split('-');
+  const [endYear, endMonth] = effectiveEnd.split('-');
   if (startYear === endYear && startMonth === endMonth) {
-    const [, , endDay] = endDate.split('-');
+    const [, , endDay] = effectiveEnd.split('-');
     return `${formatDateKey(startDate, false)}–${Number(endDay)}, ${endYear}`;
   }
   if (startYear === endYear) {
-    return `${formatDateKey(startDate, false)} – ${formatDateKey(endDate, true)}`;
+    return `${formatDateKey(startDate, false)} – ${formatDateKey(effectiveEnd, true)}`;
   }
-  return `${formatDateKey(startDate, true)} – ${formatDateKey(endDate, true)}`;
+  return `${formatDateKey(startDate, true)} – ${formatDateKey(effectiveEnd, true)}`;
 }
 
 export function addDaysToDateKey(dateKey: string, daysToAdd: number): string {
@@ -195,9 +212,10 @@ export function getActiveSeasonalSchedule(
   config: ScheduleConfig = SCHEDULE_CONFIG,
 ): SeasonalSchedule | null {
   return (
-    config.seasonalSchedules.find(
-      (s) => dateKey >= s.startDate && dateKey <= s.endDate,
-    ) ?? null
+    (config.seasonalSchedules ?? []).find((s) => {
+      const end = s.endDate && s.endDate.trim() ? s.endDate : s.startDate;
+      return dateKey >= s.startDate && dateKey <= end;
+    }) ?? null
   );
 }
 
@@ -206,10 +224,18 @@ export function getActiveHolidayNotice(
   config: ScheduleConfig = SCHEDULE_CONFIG,
 ): HolidayNotice | null {
   return (
-    config.holidaySchedule.find(
-      (h) => dateKey >= h.startDate && dateKey <= h.endDate,
-    ) ?? null
+    (config.holidaySchedule ?? []).find((h) => {
+      const end = h.endDate && h.endDate.trim() ? h.endDate : h.startDate;
+      return dateKey >= h.startDate && dateKey <= end;
+    }) ?? null
   );
+}
+
+function findSeasonalOverride(
+  seasonal: SeasonalSchedule | null,
+  weekday: DayKey,
+): SeasonalDayOverride | undefined {
+  return seasonal?.overrides?.find((o) => o.day === weekday);
 }
 
 export function getEffectiveDaySchedule(
@@ -230,30 +256,38 @@ export function getEffectiveDaySchedule(
         seasonal,
       };
     }
+    const pair = normalizePair(holiday.open, holiday.close);
     return {
-      open: holiday.open ?? null,
-      close: holiday.close ?? null,
+      open: pair.open,
+      close: pair.close,
       source: 'holiday',
       holiday,
       seasonal,
     };
   }
 
-  const base = config.regularHours.find((d) => d.day === weekday);
-  if (seasonal && seasonal.days[weekday]) {
-    const override = seasonal.days[weekday]!;
+  const seasonalOverride = findSeasonalOverride(seasonal, weekday);
+  if (seasonalOverride) {
+    const pair = normalizePair(
+      seasonalOverride.open,
+      seasonalOverride.close,
+      seasonalOverride.closed,
+    );
     return {
-      open: override.open,
-      close: override.close,
+      open: pair.open,
+      close: pair.close,
       source: 'seasonal',
       holiday: null,
       seasonal,
     };
   }
 
+  const base = config.regularHours.find((d) => d.day === weekday);
+  const pair = normalizePair(base?.open, base?.close, base?.closed);
+
   return {
-    open: base?.open ?? null,
-    close: base?.close ?? null,
+    open: pair.open,
+    close: pair.close,
     source: 'regular',
     holiday: null,
     seasonal,
@@ -375,20 +409,24 @@ export function getWeeklyScheduleRows(
   const activeSeasonal = getActiveSeasonalSchedule(parts.dateKey, config);
 
   return config.regularHours.map((entry: DayHours) => {
-    const seasonalOverride = activeSeasonal?.days[entry.day];
-    const open = seasonalOverride ? seasonalOverride.open : entry.open;
-    const close = seasonalOverride ? seasonalOverride.close : entry.close;
+    const basePair = normalizePair(entry.open, entry.close, entry.closed);
+    const seasonalOverride = findSeasonalOverride(activeSeasonal, entry.day);
+    const effectivePair = seasonalOverride
+      ? normalizePair(seasonalOverride.open, seasonalOverride.close, seasonalOverride.closed)
+      : basePair;
+
     const isModifiedBySeason = Boolean(
-      seasonalOverride && (open !== entry.open || close !== entry.close),
+      seasonalOverride &&
+        (effectivePair.open !== basePair.open || effectivePair.close !== basePair.close),
     );
 
     return {
       day: entry.day,
       label: entry.label,
       shortLabel: entry.shortLabel,
-      open,
-      close,
-      hoursLabel: formatHoursRange(open, close),
+      open: effectivePair.open,
+      close: effectivePair.close,
+      hoursLabel: formatHoursRange(effectivePair.open, effectivePair.close),
       isToday: entry.day === parts.weekday,
       isModifiedBySeason,
     };
@@ -401,51 +439,12 @@ export function getUpcomingHolidays(
   limit?: number,
 ): HolidayNotice[] {
   const { dateKey } = getShopNowParts(now, config.timezone);
-  const upcoming = config.holidaySchedule
-    .filter((h) => h.endDate >= dateKey)
+  const upcoming = (config.holidaySchedule ?? [])
+    .filter((h) => {
+      const end = h.endDate && h.endDate.trim() ? h.endDate : h.startDate;
+      return Boolean(h.startDate) && end >= dateKey;
+    })
     .sort((a, b) => a.startDate.localeCompare(b.startDate));
 
   return typeof limit === 'number' ? upcoming.slice(0, limit) : upcoming;
-}
-
-export function getBannerNotice(
-  now: Date = new Date(),
-  config: ScheduleConfig = SCHEDULE_CONFIG,
-  leadDays = 14,
-): BannerNotice | null {
-  const { dateKey } = getShopNowParts(now, config.timezone);
-  const upcomingHolidays = getUpcomingHolidays(now, config);
-
-  for (const holiday of upcomingHolidays) {
-    const isActive = dateKey >= holiday.startDate && dateKey <= holiday.endDate;
-    const daysUntil = diffDays(dateKey, holiday.startDate);
-    if (isActive || (daysUntil >= 0 && daysUntil <= leadDays)) {
-      const dateStr = formatDateRange(holiday.startDate, holiday.endDate);
-      const actionStr =
-        holiday.status === 'closed'
-          ? 'Closed'
-          : `Open ${formatHoursRange(holiday.open ?? null, holiday.close ?? null)}`;
-      return {
-        kind: 'holiday',
-        label: isActive ? 'Holiday Notice' : 'Upcoming Holiday Hours',
-        text: `${holiday.label} (${dateStr}): ${actionStr}`,
-        isActive,
-      };
-    }
-  }
-
-  const activeSeasonal = getActiveSeasonalSchedule(dateKey, config);
-  if (activeSeasonal) {
-    const dateStr = formatDateRange(activeSeasonal.startDate, activeSeasonal.endDate);
-    return {
-      kind: 'seasonal',
-      label: activeSeasonal.label,
-      text: activeSeasonal.note
-        ? `${activeSeasonal.note} (${dateStr})`
-        : `${activeSeasonal.label} in effect (${dateStr})`,
-      isActive: true,
-    };
-  }
-
-  return null;
 }

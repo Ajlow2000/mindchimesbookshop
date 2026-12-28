@@ -3,7 +3,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import HoursCard from '../components/HoursCard.astro';
 import LocationMapCard from '../components/LocationMapCard.astro';
 import PartnerCards from '../components/PartnerCards.astro';
-import ContactBlock from '../components/ContactBlock.astro';
 
 import storefrontSign from '../assets/storefront-sign.jpg';
 import shopInterior from '../assets/shop-interior.png';
@@ -17,7 +16,7 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
 
 <BaseLayout>
   <!-- Editorial Hero -->
-  <section class="hero" id="top">
+  <section class="hero">
     <div class="container hero__grid">
       <div class="hero__content">
         <p class="eyebrow">{SHOP.address.neighborhood}</p>
@@ -40,9 +39,7 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
         <div class="hero__actions">
           <a class="btn btn--primary" href="#hours">Hours &amp; Directions</a>
           <a class="btn btn--secondary" href="#shop-online">Order Online</a>
-          <a class="hero__phone" href={SHOP.contact.phoneHref}>
-            Call {SHOP.contact.phoneDisplay}
-          </a>
+          <span class="hero__phone">Call {SHOP.contact.phoneDisplay}</span>
         </div>
       </div>
 
@@ -92,9 +89,8 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
               </li>
               <li>
                 <strong>Weather &amp; Winter Hours:</strong> Northwoods weather can occasionally
-                affect winter hours — feel free to call{' '}
-                <a href={SHOP.contact.phoneHref}>{SHOP.contact.phoneDisplay}</a> if you’re making a
-                special trip.
+                affect winter hours — feel free to call <strong>{SHOP.contact.phoneDisplay}</strong>{' '}
+                if you’re making a special trip.
               </li>
               <li>
                 <strong>Experience Three Lakes:</strong> Plan the rest of your lakeside visit
@@ -158,9 +154,6 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
       </div>
     </div>
   </section>
-
-  <!-- Direct Contact Info -->
-  <ContactBlock />
 </BaseLayout>
 
 <style>
@@ -251,12 +244,6 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
     font-weight: 600;
     color: var(--brand-pine);
     padding: 0.4rem 0.25rem;
-    text-decoration: none;
-    border-bottom: 1px solid var(--brand-brass);
-  }
-
-  .hero__phone:hover {
-    color: var(--brand-sage);
   }
 
   .hero__frame {

@@ -1,23 +1,37 @@
 ---
-import { SCHEDULE_CONFIG } from '../data/hours';
-import { getBannerNotice } from '../lib/schedule';
+import { BANNER } from '../data/banner';
 
-const initialBanner = getBannerNotice(new Date(), SCHEDULE_CONFIG, 14);
+const message = BANNER.message?.trim() ?? '';
+const label = BANNER.label?.trim() ?? '';
+const linkText = BANNER.linkText?.trim() ?? '';
+const linkHref = BANNER.linkHref?.trim() ?? '';
+const isExternal = /^https?:\/\//i.test(linkHref);
+const showBanner = Boolean(BANNER.enabled && message);
 ---
 
-<div class="announcement-bar" data-announcement-bar hidden={!initialBanner}>
-  <div class="container announcement-bar__inner">
-    <p class="announcement-bar__copy">
-      <span class="announcement-bar__tag" data-banner-label>
-        {initialBanner?.label ?? 'Holiday Notice'}
-      </span>
-      <span data-banner-text>{initialBanner?.text ?? ''}</span>
-    </p>
-    <a class="announcement-bar__link" href="#holidays">
-      View schedule <span aria-hidden="true">&darr;</span>
-    </a>
-  </div>
-</div>
+{
+  showBanner && (
+    <div class="announcement-bar" role="region" aria-label="Shop announcement">
+      <div class="container announcement-bar__inner">
+        <p class="announcement-bar__copy">
+          {label && <span class="announcement-bar__tag">{label}</span>}
+          <span>{message}</span>
+        </p>
+        {linkText && linkHref && (
+          <a
+            class="announcement-bar__link"
+            href={linkHref}
+            target={isExternal ? '_blank' : undefined}
+            rel={isExternal ? 'noopener noreferrer' : undefined}
+          >
+            {linkText}
+            <span aria-hidden="true">{isExternal ? ' ↗' : ' →'}</span>
+          </a>
+        )}
+      </div>
+    </div>
+  )
+}
 
 <style>
   .announcement-bar {

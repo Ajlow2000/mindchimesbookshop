@@ -10,13 +10,12 @@ const navItems = [
   { href: '#hours', sectionId: 'hours', label: 'Hours & Visit' },
   { href: '#shop-online', sectionId: 'shop-online', label: 'Order Online' },
   { href: '#about', sectionId: 'about', label: 'About' },
-  { href: '#contact', sectionId: 'contact', label: 'Contact' },
 ];
 ---
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="site-header__brand" href="#top" aria-label={`${SHOP.name} — Back to top`}>
+    <a class="site-header__brand" href="/" data-scroll-top aria-label={`${SHOP.name} — Home`}>
       <img
         src={logoImg.src}
         width={logoImg.width}
@@ -96,7 +95,7 @@ const navItems = [
         }
       </ul>
       <div class="mobile-nav__meta">
-        <a href={SHOP.contact.phoneHref}>{SHOP.contact.phoneDisplay}</a>
+        <span class="mobile-nav__phone">{SHOP.contact.phoneDisplay}</span>
         <span>&middot;</span>
         <span>{SHOP.address.street}, {SHOP.address.city}</span>
       </div>
@@ -107,6 +106,16 @@ const navItems = [
 <script>
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const drawer = document.querySelector<HTMLElement>('[data-mobile-nav]');
+
+  document.querySelector<HTMLAnchorElement>('[data-scroll-top]')?.addEventListener('click', (e) => {
+    if (window.location.pathname === '/' || window.location.pathname === '') {
+      e.preventDefault();
+      if (window.location.hash) {
+        history.replaceState(null, '', '/');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  });
 
   if (toggle && drawer) {
     const closeMenu = () => {
@@ -193,9 +202,6 @@ const navItems = [
 
 <style>
   .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
     background-color: rgba(250, 247, 242, 0.94);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -329,9 +335,9 @@ const navItems = [
     color: var(--ink-muted);
   }
 
-  .mobile-nav__meta a {
+  .mobile-nav__phone {
     font-weight: 600;
-    text-decoration: none;
+    color: var(--brand-pine);
   }
 
   @media (min-width: 56rem) {

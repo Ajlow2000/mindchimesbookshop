@@ -1,0 +1,23 @@
+{
+  "address": {
+    "street": "1766 Superior Street",
+    "poBox": "PO Box 2",
+    "city": "Three Lakes",
+    "state": "WI",
+    "zip": "54562",
+    "country": "US",
+    "neighborhood": "Downtown Three Lakes, Wisconsin"
+  },
+  "coordinates": {
+    "lat": 45.798575,
+    "lng": -89.168539
+  },
+  "contact": {
+    "phoneDisplay": "(715) 546-4222",
+    "email": "MindChimesBookshop@gmail.com"
+  },
+  "community": {
+    "chamberName": "Three Lakes Chamber of Commerce",
+    "chamberUrl": "https://www.threelakes.com/"
+  }
+}

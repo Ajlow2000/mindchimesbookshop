@@ -101,13 +101,19 @@ a:hover {
   max-width: var(--container-narrow);
 }
 
+.site-top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
 .section {
   padding-block: var(--section-pad);
 }
 
 section[id],
 div[id] {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 7.5rem;
 }
 
 .section--linen {
