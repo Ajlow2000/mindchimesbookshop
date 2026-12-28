@@ -8,7 +8,7 @@ backend:
 
 site_url: https://www.mindchimesbookshop.com
 display_url: https://www.mindchimesbookshop.com
-logo_url: /favicon.svg
+logo_url: ../favicon.svg
 
 media_folder: src/assets
 public_folder: /assets

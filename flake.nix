@@ -15,10 +15,9 @@
       ];
       forAllSystems = f:
         nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-    in
-    {
-      packages = forAllSystems (pkgs: {
-        default = pkgs.buildNpmPackage {
+
+      mkSite = pkgs: { astroSite ? "https://www.mindchimesbookshop.com", astroBase ? "/" }:
+        pkgs.buildNpmPackage {
           pname = "mindchimesbookshop-site";
           version = "1.0.0";
 
@@ -40,6 +39,8 @@
 
           env = {
             ASTRO_TELEMETRY_DISABLED = "1";
+            ASTRO_SITE = astroSite;
+            ASTRO_BASE = astroBase;
           };
 
           doCheck = true;
@@ -54,6 +55,17 @@
             cp -r dist $out
             runHook postInstall
           '';
+        };
+    in
+    {
+      packages = forAllSystems (pkgs: {
+        # Root-path build (for custom domain www.mindchimesbookshop.com or any root static host)
+        default = mkSite pkgs { };
+
+        # Project subpath build (for https://ajlow2000.github.io/mindchimesbookshop/)
+        github-pages = mkSite pkgs {
+          astroSite = "https://ajlow2000.github.io";
+          astroBase = "/mindchimesbookshop";
         };
       });
 

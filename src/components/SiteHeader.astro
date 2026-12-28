@@ -4,6 +4,7 @@ import { SHOP } from '../data/shop';
 import { SCHEDULE_CONFIG } from '../data/hours';
 import { getShopStatus } from '../lib/schedule';
 
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
 
 const navItems = [
@@ -16,7 +17,7 @@ const navItems = [
 
 <header class="site-header">
   <div class="container site-header__inner">
-    <a class="site-header__brand" href="/" data-scroll-top aria-label={`${SHOP.name} — Home`}>
+    <a class="site-header__brand" href={base} data-scroll-top aria-label={`${SHOP.name} — Home`}>
       <img
         src={logoImg.src}
         width={logoImg.width}
@@ -108,11 +109,14 @@ const navItems = [
   const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const drawer = document.querySelector<HTMLElement>('[data-mobile-nav]');
 
-  document.querySelector<HTMLAnchorElement>('[data-scroll-top]')?.addEventListener('click', (e) => {
-    if (window.location.pathname === '/' || window.location.pathname === '') {
+  const scrollTopLink = document.querySelector<HTMLAnchorElement>('[data-scroll-top]');
+  scrollTopLink?.addEventListener('click', (e) => {
+    const baseHref = (scrollTopLink.getAttribute('href') || '/').replace(/\/?$/, '/');
+    const currentPath = window.location.pathname.replace(/\/?$/, '/');
+    if (currentPath === baseHref) {
       e.preventDefault();
       if (window.location.hash) {
-        history.replaceState(null, '', '/');
+        history.replaceState(null, '', baseHref);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }

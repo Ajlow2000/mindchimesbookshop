@@ -26,7 +26,8 @@ const {
   description = SHOP.description,
 } = Astro.props;
 
-const canonicalUrl = new URL(Astro.url.pathname, SHOP.siteUrl).toString();
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? SHOP.siteUrl).toString();
 
 const daySchemaNames: Record<string, string> = {
   monday: 'Monday',
@@ -83,7 +84,7 @@ const structuredData = {
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
     <meta name="theme-color" content="#244336" />
 
     <meta property="og:type" content="website" />

@@ -1,5 +1,6 @@
 ---
 // Served at /admin and /admin/ in dev, and built to dist/admin/index.html in production.
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 ---
 
 <!doctype html>
@@ -9,8 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Content Manager — Mind Chimes Bookshop</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link href="/admin/config.yml" type="text/yaml" rel="cms-config-url" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link href={`${base}admin/config.yml`} type="text/yaml" rel="cms-config-url" />
   </head>
   <body>
     <script is:inline src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js" type="module"></script>

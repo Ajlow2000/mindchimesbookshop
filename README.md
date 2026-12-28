@@ -22,14 +22,23 @@ npm run build
 ## Reproducible Nix Build
 
 ```bash
-# Run unit tests and build the static site into ./result/
+# Root build (custom domain www.mindchimesbookshop.com or any root host) -> ./result/
 nix build
+
+# GitHub Pages project subpath build (/mindchimesbookshop) -> ./result/
+nix build .#github-pages
 
 # Run full flake verification
 nix flake check
 ```
 
-The `./result/` directory contains pure static HTML, CSS, JS, fonts, images, and the `/admin/` Sveltia CMS interface ready for any static host (Caddy, nginx, Cloudflare Pages, GitHub Pages, S3, etc.).
+## Deploying to GitHub Pages
+
+Pushes to `main` automatically run [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which builds `.#github-pages` with Nix (running unit tests first) and deploys `./result/` to `https://ajlow2000.github.io/mindchimesbookshop/`.
+
+When you're ready to switch to the custom domain `www.mindchimesbookshop.com`:
+1. Add `public/CNAME` containing `www.mindchimesbookshop.com` and configure DNS (`CNAME` → `ajlow2000.github.io`).
+2. Change `nix build .#github-pages` to `nix build .#default` in `.github/workflows/deploy.yml`.
 
 ## Editing Content with Sveltia CMS (`/admin/`)
 
