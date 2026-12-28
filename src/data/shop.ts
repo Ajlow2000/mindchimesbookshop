@@ -20,7 +20,7 @@ export interface StoreOffering {
   detail: string;
 }
 
-const { address, coordinates, contact, community } = contactJson;
+const { address, coordinates, contact } = contactJson;
 const singleLine = `${address.street}, ${address.city}, ${address.state} ${address.zip}`;
 const mailingLine = `${address.poBox}, ${address.city}, ${address.state} ${address.zip}`;
 const encodedAddress = encodeURIComponent(singleLine);
@@ -55,7 +55,6 @@ export const SHOP = {
     ...contact,
     emailHref: `mailto:${contact.email}`,
   },
-  community,
 } as const;
 
 export const PARTNERS: PartnerLink[] = partnersJson.partners as PartnerLink[];

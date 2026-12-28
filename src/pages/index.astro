@@ -37,7 +37,7 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
         </div>
 
         <div class="hero__actions">
-          <a class="btn btn--primary" href="#hours">Hours &amp; Directions</a>
+          <a class="btn btn--primary" href="#hours">Hours &amp; Schedule</a>
           <a class="btn btn--secondary" href="#shop-online">Order Online</a>
           <span class="hero__phone">Call {SHOP.contact.phoneDisplay}</span>
         </div>
@@ -63,51 +63,19 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
     </div>
   </section>
 
-  <!-- Visit, Hours, Holidays & Location -->
+  <!-- Hours & Holiday Schedule -->
   <section class="section" id="hours" aria-labelledby="visit-section-heading">
     <div class="container">
       <div class="section-header">
         <p class="eyebrow">Plan Your Visit</p>
-        <h2 id="visit-section-heading">Hours, Holiday Schedule &amp; Location</h2>
+        <h2 id="visit-section-heading">Hours &amp; Holiday Schedule</h2>
         <p>
           Stop by downtown Three Lakes to browse the shelves in person. Regular hours, seasonal
           updates, and our upcoming holiday schedule are kept current right here.
         </p>
       </div>
 
-      <div class="visit-bento">
-        <HoursCard compact={false} />
-        <div class="visit-bento__right">
-          <LocationMapCard tallMap={true} />
-
-          <aside class="card arrival-note">
-            <h3>Before You Visit</h3>
-            <ul>
-              <li>
-                <strong>Downtown Location:</strong> Easy street parking right along Superior Street
-                in downtown Three Lakes.
-              </li>
-              <li>
-                <strong>Weather &amp; Winter Hours:</strong> Northwoods weather can occasionally
-                affect winter hours — feel free to call <strong>{SHOP.contact.phoneDisplay}</strong>{' '}
-                if you’re making a special trip.
-              </li>
-              <li>
-                <strong>Experience Three Lakes:</strong> Plan the rest of your lakeside visit
-                through the{' '}
-                <a
-                  href={SHOP.community.chamberUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {SHOP.community.chamberName} &nearr;
-                </a>
-                .
-              </li>
-            </ul>
-          </aside>
-        </div>
-      </div>
+      <HoursCard compact={false} />
     </div>
   </section>
 
@@ -152,6 +120,22 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
           ))
         }
       </div>
+    </div>
+  </section>
+
+  <!-- Find Us (Location & Map) -->
+  <section class="section section--linen" id="location" aria-labelledby="find-us-section-heading">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow">Location &amp; Directions</p>
+        <h2 id="find-us-section-heading">Find Us in {SHOP.address.neighborhood}</h2>
+        <p>
+          Located right on Superior Street in the heart of Three Lakes — stop in for a browse and a
+          fresh cup of loose-leaf tea.
+        </p>
+      </div>
+
+      <LocationMapCard tallMap={true} />
     </div>
   </section>
 </BaseLayout>
@@ -283,46 +267,6 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
     color: var(--brand-brass-light);
   }
 
-  .visit-bento {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: clamp(1.25rem, 2.5vw, 1.85rem);
-    align-items: start;
-  }
-
-  .visit-bento__right {
-    display: grid;
-    gap: clamp(1.25rem, 2.5vw, 1.6rem);
-  }
-
-  .arrival-note {
-    padding: clamp(1.35rem, 2.5vw, 1.85rem);
-  }
-
-  .arrival-note h3 {
-    font-size: 1.2rem;
-    margin-bottom: 0.85rem;
-  }
-
-  .arrival-note ul {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0.8rem;
-    font-size: var(--text-sm);
-    color: var(--ink-secondary);
-  }
-
-  .arrival-note li {
-    padding-left: 0.95rem;
-    border-left: 2px solid var(--brand-brass);
-  }
-
-  .arrival-note strong {
-    color: var(--ink-primary);
-  }
-
   .inside-banner {
     margin: 0;
     border-radius: var(--radius-lg);
@@ -381,10 +325,6 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
   @media (min-width: 58rem) {
     .hero__grid {
       grid-template-columns: 1.15fr 0.95fr;
-    }
-
-    .visit-bento {
-      grid-template-columns: 1fr 1fr;
     }
   }
 </style>

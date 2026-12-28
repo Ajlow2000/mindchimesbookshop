@@ -33,59 +33,62 @@ const upcomingHolidays = getUpcomingHolidays(
 ---
 
 <section class="card hours-card" aria-labelledby="hours-heading">
-  <div class="hours-card__header">
-    <div>
-      <p class="eyebrow">Store Hours</p>
-      <h2 id="hours-heading">Weekly Schedule</h2>
-    </div>
-    <p class="hours-card__tz">{SCHEDULE_CONFIG.timezoneLabel}</p>
-  </div>
-
-  <div class="hours-card__status" data-live-status data-state={status.state}>
-    <span class="status-pill__dot" aria-hidden="true"></span>
-    <div class="hours-card__status-text">
-      <strong data-status-badge>{status.badgeText}</strong>
-      <span data-status-detail>{status.detailText}</span>
-    </div>
-  </div>
-
-  {
-    status.activeSeasonal && (
-      <div class="hours-card__seasonal">
-        <strong>{status.activeSeasonal.label}</strong>
-        <span>
-          {status.activeSeasonal.note ??
-            `In effect ${formatDateRange(status.activeSeasonal.startDate, status.activeSeasonal.endDate)}`}
-        </span>
+  <div class="hours-card__weekly">
+    <div class="hours-card__header">
+      <div>
+        <p class="eyebrow">Store Hours</p>
+        <h2 id="hours-heading">Weekly Schedule</h2>
       </div>
-    )
-  }
+      <p class="hours-card__tz">{SCHEDULE_CONFIG.timezoneLabel}</p>
+    </div>
 
-  <dl class="hours-list">
+    <div class="hours-card__status" data-live-status data-state={status.state}>
+      <span class="status-pill__dot" aria-hidden="true"></span>
+      <div class="hours-card__status-text">
+        <strong data-status-badge>{status.badgeText}</strong>
+        <span data-status-detail>{status.detailText}</span>
+      </div>
+    </div>
+
     {
-      rows.map((row) => (
-        <div
-          class="hours-list__row"
-          data-day-row={row.day}
-          data-today={row.isToday ? 'true' : 'false'}
-          data-closed={row.open ? 'false' : 'true'}
-        >
-          <dt class="hours-list__day">
-            <span>{row.label}</span>
-            <span class="hours-list__today-tag">Today</span>
-          </dt>
-          <dd class="hours-list__time" data-day-hours>
-            {row.hoursLabel}
-          </dd>
+      status.activeSeasonal && (
+        <div class="hours-card__seasonal">
+          <strong>{status.activeSeasonal.label}</strong>
+          <span>
+            {status.activeSeasonal.note ??
+              `In effect ${formatDateRange(status.activeSeasonal.startDate, status.activeSeasonal.endDate)}`}
+          </span>
         </div>
-      ))
+      )
     }
-  </dl>
+
+    <dl class="hours-list">
+      {
+        rows.map((row) => (
+          <div
+            class="hours-list__row"
+            data-day-row={row.day}
+            data-today={row.isToday ? 'true' : 'false'}
+            data-closed={row.open ? 'false' : 'true'}
+          >
+            <dt class="hours-list__day">
+              <span>{row.label}</span>
+              <span class="hours-list__today-tag">Today</span>
+            </dt>
+            <dd class="hours-list__time" data-day-hours>
+              {row.hoursLabel}
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
 
   {
     showHolidaySection && (
       <div class="hours-card__holidays" id="holidays">
         <div class="hours-card__holidays-head">
+          <p class="eyebrow">Calendar</p>
           <h3>Holiday &amp; Special Hours</h3>
         </div>
 
@@ -124,7 +127,14 @@ const upcomingHolidays = getUpcomingHolidays(
 
 <style>
   .hours-card {
-    padding: clamp(1.4rem, 3vw, 2.1rem);
+    padding: clamp(1.5rem, 3vw, 2.35rem);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.75rem 2.5rem;
+    align-items: start;
+  }
+
+  .hours-card__weekly {
     display: flex;
     flex-direction: column;
     gap: 1.35rem;
@@ -263,20 +273,30 @@ const upcomingHolidays = getUpcomingHolidays(
   }
 
   .hours-card__holidays {
-    padding-top: 1.15rem;
+    padding-top: 1.35rem;
     border-top: 1px solid var(--border-subtle);
   }
 
   .hours-card__holidays-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.85rem;
+    margin-bottom: 1rem;
   }
 
   .hours-card__holidays-head h3 {
-    font-size: 1.18rem;
+    font-size: var(--text-xl);
+    margin-top: 0.35rem;
+  }
+
+  @media (min-width: 56rem) {
+    .hours-card {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .hours-card__holidays {
+      padding-top: 0;
+      padding-left: 2.25rem;
+      border-top: none;
+      border-left: 1px solid var(--border-subtle);
+    }
   }
 
   .hours-card__more {

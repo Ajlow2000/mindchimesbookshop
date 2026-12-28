@@ -267,13 +267,6 @@ collections:
               - { label: Latitude, name: lat, widget: number, value_type: float }
               - { label: Longitude, name: lng, widget: number, value_type: float }
 
-          - label: Local Community Link
-            name: community
-            widget: object
-            fields:
-              - { label: Organization Name, name: chamberName, widget: string }
-              - { label: Website URL, name: chamberUrl, widget: string }
-
       - name: partners
         label: Online Partners
         file: src/data/partners.json
