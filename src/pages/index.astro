@@ -9,9 +9,11 @@ import shopInterior from '../assets/shop-interior.png';
 
 import { IN_STORE_OFFERINGS, SHOP } from '../data/shop';
 import { SCHEDULE_CONFIG } from '../data/hours';
-import { getShopStatus } from '../lib/schedule';
+import { getActiveHoursSummary, getShopStatus } from '../lib/schedule';
 
-const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
+const now = new Date();
+const initialStatus = getShopStatus(now, SCHEDULE_CONFIG);
+const initialHoursSummary = getActiveHoursSummary(now, SCHEDULE_CONFIG);
 ---
 
 <BaseLayout>
@@ -56,7 +58,9 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
           />
           <figcaption class="hero__caption">
             <span class="hero__caption-street">{SHOP.address.street}</span>
-            <span class="hero__caption-hours">{SCHEDULE_CONFIG.regularSummary}</span>
+            <span class="hero__caption-hours" data-active-hours-summary>
+              {initialHoursSummary}
+            </span>
           </figcaption>
         </figure>
       </div>

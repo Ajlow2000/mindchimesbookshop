@@ -108,8 +108,10 @@ const structuredData = {
 
     <script>
       import {
+        getActiveHoursSummary,
         getShopStatus,
         getUpcomingHolidays,
+        getUpcomingSeasonalSchedules,
         getWeeklyScheduleRows,
         formatDateRange,
         formatHoursRange,
@@ -119,6 +121,9 @@ const structuredData = {
       const now = new Date();
       const status = getShopStatus(now, SCHEDULE_CONFIG);
       const weeklyRows = getWeeklyScheduleRows(now, SCHEDULE_CONFIG);
+      const upcomingSeasonals = getUpcomingSeasonalSchedules(now, SCHEDULE_CONFIG);
+      const activeSeasonal = upcomingSeasonals.find((s) => s.isActive) ?? null;
+      const activeHoursSummary = getActiveHoursSummary(now, SCHEDULE_CONFIG);
       const upcomingHolidays = getUpcomingHolidays(now, SCHEDULE_CONFIG);
 
       // Update live status pills (header, hero, hours card)
@@ -130,12 +135,45 @@ const structuredData = {
         if (detailEl) detailEl.textContent = status.detailText;
       });
 
+      // Update active hours summary (e.g., Hero photo caption)
+      document.querySelectorAll<HTMLElement>('[data-active-hours-summary]').forEach((el) => {
+        el.textContent = activeHoursSummary;
+      });
+
+      // Update weekly schedule heading & active seasonal callout
+      document.querySelectorAll<HTMLElement>('[data-weekly-heading]').forEach((el) => {
+        el.textContent = activeSeasonal ? activeSeasonal.label : 'Regular Schedule';
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-active-seasonal]').forEach((el) => {
+        if (activeSeasonal) {
+          el.hidden = false;
+          const titleEl = el.querySelector<HTMLElement>('[data-active-seasonal-title]');
+          const datesEl = el.querySelector<HTMLElement>('[data-active-seasonal-dates]');
+          const noteEl = el.querySelector<HTMLElement>('[data-active-seasonal-note]');
+          if (titleEl) titleEl.textContent = `${activeSeasonal.label} in Effect`;
+          if (datesEl) datesEl.textContent = activeSeasonal.dateRangeText;
+          if (noteEl) {
+            noteEl.textContent =
+              activeSeasonal.note || `Normal hours: ${SCHEDULE_CONFIG.regularSummary}`;
+          }
+        } else {
+          el.hidden = true;
+        }
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-regular-footnote]').forEach((el) => {
+        el.hidden = !activeSeasonal;
+      });
+
       // Highlight today's row & reflect any active seasonal schedule
       weeklyRows.forEach((row) => {
         document
           .querySelectorAll<HTMLElement>(`[data-day-row="${row.day}"]`)
           .forEach((rowEl) => {
             rowEl.dataset.today = row.isToday ? 'true' : 'false';
+            rowEl.dataset.closed = row.open ? 'false' : 'true';
+            rowEl.dataset.seasonalModified = row.isModifiedBySeason ? 'true' : 'false';
             const hoursEl = rowEl.querySelector<HTMLElement>('[data-day-hours]');
             if (hoursEl) hoursEl.textContent = row.hoursLabel;
           });
@@ -158,9 +196,9 @@ const structuredData = {
 
         listEl.innerHTML = visible
           .map((h) => {
-            const isActive =
-              status.todayDateKey >= h.startDate && status.todayDateKey <= h.endDate;
-            const dateText = formatDateRange(h.startDate, h.endDate);
+            const end = h.endDate && h.endDate.trim() ? h.endDate : h.startDate;
+            const isActive = status.todayDateKey >= h.startDate && status.todayDateKey <= end;
+            const dateText = formatDateRange(h.startDate, end);
             const statusText =
               h.status === 'closed'
                 ? 'Closed'

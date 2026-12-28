@@ -34,6 +34,8 @@ export interface SeasonalSchedule {
   startDate: string;
   /** Inclusive YYYY-MM-DD in America/Chicago */
   endDate: string;
+  /** Optional short summary (e.g., "Thursday – Saturday, 10:00 AM – 4:00 PM") */
+  summary?: string;
   note?: string;
   /** Day-level overrides for this seasonal period (CMS-friendly list) */
   overrides?: SeasonalDayOverride[];

@@ -433,6 +433,82 @@ export function getWeeklyScheduleRows(
   });
 }
 
+export interface UpcomingSeasonalItem {
+  id: string;
+  label: string;
+  startDate: string;
+  endDate: string;
+  dateRangeText: string;
+  summary: string;
+  note: string;
+  isActive: boolean;
+}
+
+export function summarizeSeasonalHours(
+  seasonal: SeasonalSchedule,
+  config: ScheduleConfig = SCHEDULE_CONFIG,
+): string {
+  if (seasonal.summary?.trim()) {
+    return seasonal.summary.trim();
+  }
+  const openDays = config.regularHours
+    .map((entry) => {
+      const override = findSeasonalOverride(seasonal, entry.day);
+      const pair = override
+        ? normalizePair(override.open, override.close, override.closed)
+        : normalizePair(entry.open, entry.close, entry.closed);
+      return pair.open && pair.close
+        ? { shortLabel: entry.shortLabel, range: formatHoursRange(pair.open, pair.close) }
+        : null;
+    })
+    .filter((d): d is { shortLabel: string; range: string } => Boolean(d));
+
+  if (openDays.length === 0) return 'Closed';
+  const sameRange = openDays.every((d) => d.range === openDays[0].range);
+  if (sameRange) {
+    return `${openDays.map((d) => d.shortLabel).join(', ')} · ${openDays[0].range}`;
+  }
+  return openDays.map((d) => `${d.shortLabel} ${d.range}`).join(' · ');
+}
+
+export function getUpcomingSeasonalSchedules(
+  now: Date = new Date(),
+  config: ScheduleConfig = SCHEDULE_CONFIG,
+): UpcomingSeasonalItem[] {
+  const { dateKey } = getShopNowParts(now, config.timezone);
+  return (config.seasonalSchedules ?? [])
+    .filter((s) => {
+      const end = s.endDate && s.endDate.trim() ? s.endDate : s.startDate;
+      return Boolean(s.startDate) && end >= dateKey;
+    })
+    .sort((a, b) => a.startDate.localeCompare(b.startDate))
+    .map((s) => {
+      const end = s.endDate && s.endDate.trim() ? s.endDate : s.startDate;
+      return {
+        id: s.id || `${s.label}-${s.startDate}`,
+        label: s.label,
+        startDate: s.startDate,
+        endDate: end,
+        dateRangeText: formatDateRange(s.startDate, end),
+        summary: summarizeSeasonalHours(s, config),
+        note: s.note?.trim() ?? '',
+        isActive: dateKey >= s.startDate && dateKey <= end,
+      };
+    });
+}
+
+export function getActiveHoursSummary(
+  now: Date = new Date(),
+  config: ScheduleConfig = SCHEDULE_CONFIG,
+): string {
+  const { dateKey } = getShopNowParts(now, config.timezone);
+  const activeSeasonal = getActiveSeasonalSchedule(dateKey, config);
+  if (activeSeasonal) {
+    return `${activeSeasonal.label}: ${summarizeSeasonalHours(activeSeasonal, config)}`;
+  }
+  return config.regularSummary;
+}
+
 export function getUpcomingHolidays(
   now: Date = new Date(),
   config: ScheduleConfig = SCHEDULE_CONFIG,

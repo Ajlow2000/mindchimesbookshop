@@ -60,7 +60,30 @@
       "close": ""
     }
   ],
-  "seasonalSchedules": [],
+  "seasonalSchedules": [
+    {
+      "id": "winter-2026-2027",
+      "label": "Winter Schedule",
+      "startDate": "2026-12-01",
+      "endDate": "2027-03-16",
+      "summary": "Thursday – Saturday, 10:00 AM – 4:00 PM",
+      "note": "Open Thursday through Saturday for the winter season. Regular Tuesday–Saturday hours resume March 17.",
+      "overrides": [
+        {
+          "day": "tuesday",
+          "closed": true,
+          "open": "",
+          "close": ""
+        },
+        {
+          "day": "wednesday",
+          "closed": true,
+          "open": "",
+          "close": ""
+        }
+      ]
+    }
+  ],
   "holidaySchedule": [
     {
       "id": "new-years-eve-2026",
@@ -80,7 +103,7 @@
       "status": "closed",
       "open": "",
       "close": "",
-      "note": "Closed for the New Year holiday. Regular hours resume Saturday, Jan 2."
+      "note": "Closed for the New Year holiday. Winter hours resume Saturday, Jan 2."
     },
     {
       "id": "independence-day-2027",
@@ -100,7 +123,7 @@
       "status": "closed",
       "open": "",
       "close": "",
-      "note": "Closed for Thanksgiving week. Reopening Tuesday, Nov 30 at 10:00 AM."
+      "note": "Closed for Thanksgiving week."
     },
     {
       "id": "christmas-eve-2027",

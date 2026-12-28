@@ -3,9 +3,6 @@ import { BANNER } from '../data/banner';
 
 const message = BANNER.message?.trim() ?? '';
 const label = BANNER.label?.trim() ?? '';
-const linkText = BANNER.linkText?.trim() ?? '';
-const linkHref = BANNER.linkHref?.trim() ?? '';
-const isExternal = /^https?:\/\//i.test(linkHref);
 const showBanner = Boolean(BANNER.enabled && message);
 ---
 
@@ -17,17 +14,6 @@ const showBanner = Boolean(BANNER.enabled && message);
           {label && <span class="announcement-bar__tag">{label}</span>}
           <span>{message}</span>
         </p>
-        {linkText && linkHref && (
-          <a
-            class="announcement-bar__link"
-            href={linkHref}
-            target={isExternal ? '_blank' : undefined}
-            rel={isExternal ? 'noopener noreferrer' : undefined}
-          >
-            {linkText}
-            <span aria-hidden="true">{isExternal ? ' ↗' : ' →'}</span>
-          </a>
-        )}
       </div>
     </div>
   )
@@ -43,10 +29,9 @@ const showBanner = Boolean(BANNER.enabled && message);
 
   .announcement-bar__inner {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1.25rem;
+    justify-content: center;
+    text-align: center;
     padding-block: 0.55rem;
   }
 
@@ -54,6 +39,7 @@ const showBanner = Boolean(BANNER.enabled && message);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: center;
     gap: 0.45rem 0.65rem;
   }
 
@@ -67,17 +53,5 @@ const showBanner = Boolean(BANNER.enabled && message);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     font-size: 0.7rem;
-  }
-
-  .announcement-bar__link {
-    color: var(--brand-brass-light);
-    font-weight: 600;
-    text-decoration: none;
-    white-space: nowrap;
-  }
-
-  .announcement-bar__link:hover {
-    color: var(--ink-on-dark);
-    text-decoration: underline;
   }
 </style>

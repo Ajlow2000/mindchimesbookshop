@@ -1,4 +1,8 @@
 {
+  "contact": {
+    "phoneDisplay": "(715) 546-4222",
+    "email": "MindChimesBookshop@gmail.com"
+  },
   "address": {
     "street": "1766 Superior Street",
     "poBox": "PO Box 2",
@@ -9,11 +13,7 @@
     "neighborhood": "Downtown Three Lakes, Wisconsin"
   },
   "coordinates": {
-    "lat": 45.798575,
-    "lng": -89.168539
-  },
-  "contact": {
-    "phoneDisplay": "(715) 546-4222",
-    "email": "MindChimesBookshop@gmail.com"
+    "lat": 45.798336,
+    "lng": -89.168545
   }
 }
