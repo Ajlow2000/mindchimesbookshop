@@ -1,0 +1,69 @@
+---
+import { SCHEDULE_CONFIG } from '../data/hours';
+import { getBannerNotice } from '../lib/schedule';
+
+const initialBanner = getBannerNotice(new Date(), SCHEDULE_CONFIG, 14);
+---
+
+<div class="announcement-bar" data-announcement-bar hidden={!initialBanner}>
+  <div class="container announcement-bar__inner">
+    <p class="announcement-bar__copy">
+      <span class="announcement-bar__tag" data-banner-label>
+        {initialBanner?.label ?? 'Holiday Notice'}
+      </span>
+      <span data-banner-text>{initialBanner?.text ?? ''}</span>
+    </p>
+    <a class="announcement-bar__link" href="#holidays">
+      View schedule <span aria-hidden="true">&darr;</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .announcement-bar {
+    background-color: var(--brand-pine);
+    color: var(--ink-on-dark);
+    border-bottom: 1px solid rgba(197, 145, 69, 0.35);
+    font-size: var(--text-xs);
+  }
+
+  .announcement-bar__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.25rem;
+    padding-block: 0.55rem;
+  }
+
+  .announcement-bar__copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.65rem;
+  }
+
+  .announcement-bar__tag {
+    display: inline-block;
+    padding: 0.14rem 0.55rem;
+    border-radius: var(--radius-pill);
+    background-color: rgba(197, 145, 69, 0.22);
+    color: var(--brand-brass-light);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.7rem;
+  }
+
+  .announcement-bar__link {
+    color: var(--brand-brass-light);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .announcement-bar__link:hover {
+    color: var(--ink-on-dark);
+    text-decoration: underline;
+  }
+</style>

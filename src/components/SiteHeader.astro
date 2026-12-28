@@ -1,0 +1,347 @@
+---
+import logoImg from '../assets/logo-color.png';
+import { SHOP } from '../data/shop';
+import { SCHEDULE_CONFIG } from '../data/hours';
+import { getShopStatus } from '../lib/schedule';
+
+const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
+
+const navItems = [
+  { href: '#hours', sectionId: 'hours', label: 'Hours & Visit' },
+  { href: '#shop-online', sectionId: 'shop-online', label: 'Order Online' },
+  { href: '#about', sectionId: 'about', label: 'About' },
+  { href: '#contact', sectionId: 'contact', label: 'Contact' },
+];
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="site-header__brand" href="#top" aria-label={`${SHOP.name} — Back to top`}>
+      <img
+        src={logoImg.src}
+        width={logoImg.width}
+        height={logoImg.height}
+        alt={`${SHOP.name} — ${SHOP.tagline}`}
+        class="site-header__logo"
+        loading="eager"
+        decoding="async"
+      />
+    </a>
+
+    <nav class="site-nav" aria-label="Section shortcuts">
+      <ul class="site-nav__list">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="site-nav__link"
+                data-nav-section={item.sectionId}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="site-header__actions">
+      <a
+        href="#hours"
+        class="status-pill site-header__status"
+        data-live-status
+        data-state={initialStatus.state}
+        title="Jump to store hours and holiday schedule"
+      >
+        <span class="status-pill__dot" aria-hidden="true"></span>
+        <span data-status-badge>{initialStatus.badgeText}</span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label="Toggle navigation menu"
+        data-menu-toggle
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M4 7H20M4 12H20M4 17H20"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-nav" class="mobile-nav" hidden data-mobile-nav>
+    <div class="container mobile-nav__inner">
+      <ul class="mobile-nav__list">
+        {
+          navItems.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="mobile-nav__link"
+                data-nav-section={item.sectionId}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mobile-nav__meta">
+        <a href={SHOP.contact.phoneHref}>{SHOP.contact.phoneDisplay}</a>
+        <span>&middot;</span>
+        <span>{SHOP.address.street}, {SHOP.address.city}</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const drawer = document.querySelector<HTMLElement>('[data-mobile-nav]');
+
+  if (toggle && drawer) {
+    const closeMenu = () => {
+      toggle.setAttribute('aria-expanded', 'false');
+      drawer.hidden = true;
+    };
+
+    toggle.addEventListener('click', () => {
+      const expanded = toggle.getAttribute('aria-expanded') === 'true';
+      toggle.setAttribute('aria-expanded', String(!expanded));
+      drawer.hidden = expanded;
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !drawer.hidden) {
+        closeMenu();
+        toggle.focus();
+      }
+    });
+  }
+
+  // Highlight active section shortcut while scrolling
+  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-nav-section]'));
+  const sectionIds = Array.from(new Set(navLinks.map((a) => a.dataset.navSection).filter(Boolean)));
+  const sections = sectionIds
+    .map((id) => document.getElementById(id!))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  const setActiveSection = (activeId: string | null) => {
+    navLinks.forEach((link) => {
+      if (activeId && link.dataset.navSection === activeId) {
+        link.setAttribute('aria-current', 'location');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  };
+
+  if (sections.length > 0 && 'IntersectionObserver' in window) {
+    const visibleMap = new Map<string, number>();
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const id = entry.target.id;
+          if (entry.isIntersecting) {
+            visibleMap.set(id, entry.intersectionRatio);
+          } else {
+            visibleMap.delete(id);
+          }
+        });
+
+        if (window.scrollY < 140) {
+          setActiveSection(null);
+          return;
+        }
+
+        if (visibleMap.size > 0) {
+          const best = Array.from(visibleMap.entries()).sort((a, b) => b[1] - a[1])[0][0];
+          setActiveSection(best);
+        }
+      },
+      {
+        rootMargin: '-20% 0px -55% 0px',
+        threshold: [0.1, 0.35, 0.6],
+      },
+    );
+
+    sections.forEach((section) => observer.observe(section));
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (window.scrollY < 140) setActiveSection(null);
+      },
+      { passive: true },
+    );
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background-color: rgba(250, 247, 242, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 0.7rem;
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    text-decoration: none;
+  }
+
+  .site-header__logo {
+    height: clamp(2.85rem, 4.5vw, 3.6rem);
+    width: auto;
+    mix-blend-mode: multiply;
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-nav__link {
+    display: inline-block;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+
+  .site-nav__link:hover {
+    background-color: var(--bg-linen);
+    color: var(--brand-pine);
+  }
+
+  .site-nav__link[aria-current='location'] {
+    background-color: var(--bg-pine-soft);
+    color: var(--brand-pine);
+    font-weight: 600;
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .site-header__status {
+    text-decoration: none;
+  }
+
+  .site-header__status:hover {
+    transform: translateY(-1px);
+  }
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-card);
+    color: var(--brand-pine);
+    cursor: pointer;
+  }
+
+  .mobile-nav {
+    background-color: var(--bg-card);
+    border-top: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+  }
+
+  .mobile-nav__inner {
+    padding-block: 1rem 1.25rem;
+  }
+
+  .mobile-nav__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .mobile-nav__link {
+    display: block;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-base);
+    font-weight: 500;
+    color: var(--ink-primary);
+    text-decoration: none;
+  }
+
+  .mobile-nav__link[aria-current='location'],
+  .mobile-nav__link:hover {
+    background-color: var(--bg-pine-soft);
+    color: var(--brand-pine);
+  }
+
+  .mobile-nav__meta {
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+
+  .mobile-nav__meta a {
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  @media (min-width: 56rem) {
+    .site-nav {
+      display: block;
+    }
+
+    .menu-toggle,
+    .mobile-nav {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,228 @@
+---
+import { PARTNERS } from '../data/shop';
+---
+
+<section class="section section--linen" id="shop-online" aria-labelledby="partners-heading">
+  <div class="container">
+    <div class="section-header">
+      <p class="eyebrow">Order Online &amp; Support Local</p>
+      <h2 id="partners-heading">Shop From Anywhere Through Our Trusted Partners</h2>
+      <p>
+        We don’t run a cluttered online cart — instead, we partner directly with
+        <strong>Bookshop.org</strong> and <strong>Libro.fm</strong> so you can order print books
+        and audiobooks online while keeping your support right here in Three Lakes.
+      </p>
+    </div>
+
+    <div class="partners-grid">
+      {
+        PARTNERS.map((partner) => (
+          <article class="card partner-card" data-accent={partner.accent}>
+            <div class="partner-card__top">
+              <div class="partner-card__icon" aria-hidden="true">
+                {partner.id === 'bookshop' ? (
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5Z"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                ) : (
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M4 13a8 8 0 1 1 16 0"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                      stroke-linecap="round"
+                    />
+                    <rect
+                      x="3.5"
+                      y="13"
+                      width="4"
+                      height="6.5"
+                      rx="1.5"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    />
+                    <rect
+                      x="16.5"
+                      y="13"
+                      width="4"
+                      height="6.5"
+                      rx="1.5"
+                      stroke="currentColor"
+                      stroke-width="1.7"
+                    />
+                  </svg>
+                )}
+              </div>
+              <div>
+                <p class="partner-card__eyebrow">{partner.eyebrow}</p>
+                <h3>{partner.name}</h3>
+              </div>
+            </div>
+
+            <p class="partner-card__tagline">{partner.tagline}</p>
+            <p class="partner-card__desc">{partner.description}</p>
+
+            <ul class="partner-card__list">
+              {partner.highlights.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+
+            <div class="partner-card__footer">
+              <a
+                class:list={[
+                  'btn',
+                  partner.accent === 'sage' ? 'btn--primary' : 'btn--brass',
+                  'partner-card__cta',
+                ]}
+                href={partner.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {partner.ctaLabel}
+                <span aria-hidden="true">&nearr;</span>
+              </a>
+              <span class="partner-card__host">Opens {partner.name} in a new tab</span>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .partners-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: clamp(1.25rem, 2.5vw, 1.85rem);
+  }
+
+  .partner-card {
+    padding: clamp(1.6rem, 3vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    border-top: 4px solid var(--brand-sage);
+    transition: transform var(--ease), box-shadow var(--ease);
+  }
+
+  .partner-card[data-accent='brass'] {
+    border-top-color: var(--brand-brass);
+  }
+
+  .partner-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .partner-card__top {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .partner-card__icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: var(--radius-md);
+    display: grid;
+    place-items: center;
+    background-color: var(--bg-pine-soft);
+    color: var(--brand-pine);
+    flex-shrink: 0;
+  }
+
+  .partner-card[data-accent='brass'] .partner-card__icon {
+    background-color: #fbf3e4;
+    color: #8f601d;
+  }
+
+  .partner-card__eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand-sage);
+  }
+
+  .partner-card[data-accent='brass'] .partner-card__eyebrow {
+    color: var(--brand-copper);
+  }
+
+  .partner-card__top h3 {
+    font-size: var(--text-xl);
+    margin-top: 0.1rem;
+  }
+
+  .partner-card__tagline {
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    color: var(--ink-primary);
+    line-height: 1.35;
+  }
+
+  .partner-card__desc {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .partner-card__list {
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .partner-card__list li {
+    position: relative;
+    padding-left: 1.35rem;
+  }
+
+  .partner-card__list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.52em;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background-color: var(--brand-seafoam);
+  }
+
+  .partner-card[data-accent='brass'] .partner-card__list li::before {
+    background-color: var(--brand-brass);
+  }
+
+  .partner-card__footer {
+    margin-top: auto;
+    padding-top: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+  }
+
+  .partner-card__cta {
+    width: 100%;
+  }
+
+  .partner-card__host {
+    font-size: var(--text-xs);
+    color: var(--ink-muted);
+  }
+</style>

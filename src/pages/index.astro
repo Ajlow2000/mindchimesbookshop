@@ -1,0 +1,403 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HoursCard from '../components/HoursCard.astro';
+import LocationMapCard from '../components/LocationMapCard.astro';
+import PartnerCards from '../components/PartnerCards.astro';
+import ContactBlock from '../components/ContactBlock.astro';
+
+import storefrontSign from '../assets/storefront-sign.jpg';
+import shopInterior from '../assets/shop-interior.png';
+
+import { IN_STORE_OFFERINGS, SHOP } from '../data/shop';
+import { SCHEDULE_CONFIG } from '../data/hours';
+import { getShopStatus } from '../lib/schedule';
+
+const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
+---
+
+<BaseLayout>
+  <!-- Editorial Hero -->
+  <section class="hero" id="top">
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <p class="eyebrow">{SHOP.address.neighborhood}</p>
+        <h1 class="hero__title">
+          Where Words and Readers <em>Resonate</em>.
+        </h1>
+        <p class="hero__lead">
+          Welcome to <strong>{SHOP.name}</strong> — an independent Northwoods bookshop filled with
+          thoughtfully curated books for all ages, brewed Rishi loose-leaf teas, stationery, and
+          quiet moments of discovery on Superior Street.
+        </p>
+
+        <div class="hero__status-bar" data-live-status data-state={initialStatus.state}>
+          <span class="status-pill__dot" aria-hidden="true"></span>
+          <strong data-status-badge>{initialStatus.badgeText}</strong>
+          <span aria-hidden="true">&middot;</span>
+          <span data-status-detail>{initialStatus.detailText}</span>
+        </div>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#hours">Hours &amp; Directions</a>
+          <a class="btn btn--secondary" href="#shop-online">Order Online</a>
+          <a class="hero__phone" href={SHOP.contact.phoneHref}>
+            Call {SHOP.contact.phoneDisplay}
+          </a>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        <figure class="hero__frame">
+          <img
+            src={storefrontSign.src}
+            width={storefrontSign.width}
+            height={storefrontSign.height}
+            alt="Wooden hanging storefront sign for Mind Chimes Bookshop — Where Words and Readers Resonate"
+            class="hero__img"
+            loading="eager"
+            decoding="async"
+          />
+          <figcaption class="hero__caption">
+            <span class="hero__caption-street">{SHOP.address.street}</span>
+            <span class="hero__caption-hours">{SCHEDULE_CONFIG.regularSummary}</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visit, Hours, Holidays & Location -->
+  <section class="section" id="hours" aria-labelledby="visit-section-heading">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow">Plan Your Visit</p>
+        <h2 id="visit-section-heading">Hours, Holiday Schedule &amp; Location</h2>
+        <p>
+          Stop by downtown Three Lakes to browse the shelves in person. Regular hours, seasonal
+          updates, and our upcoming holiday schedule are kept current right here.
+        </p>
+      </div>
+
+      <div class="visit-bento">
+        <HoursCard compact={false} />
+        <div class="visit-bento__right">
+          <LocationMapCard tallMap={true} />
+
+          <aside class="card arrival-note">
+            <h3>Before You Visit</h3>
+            <ul>
+              <li>
+                <strong>Downtown Location:</strong> Easy street parking right along Superior Street
+                in downtown Three Lakes.
+              </li>
+              <li>
+                <strong>Weather &amp; Winter Hours:</strong> Northwoods weather can occasionally
+                affect winter hours — feel free to call{' '}
+                <a href={SHOP.contact.phoneHref}>{SHOP.contact.phoneDisplay}</a> if you’re making a
+                special trip.
+              </li>
+              <li>
+                <strong>Experience Three Lakes:</strong> Plan the rest of your lakeside visit
+                through the{' '}
+                <a
+                  href={SHOP.community.chamberUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {SHOP.community.chamberName} &nearr;
+                </a>
+                .
+              </li>
+            </ul>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Online Partners -->
+  <PartnerCards />
+
+  <!-- About the Bookshop -->
+  <section class="section" id="about" aria-labelledby="about-heading">
+    <div class="container">
+      <div class="section-header">
+        <p class="eyebrow">About the Bookshop</p>
+        <h2 id="about-heading">More Than Shelves — A Gathering Place for Readers</h2>
+        <p>
+          Whether you are a year-round Three Lakes neighbor or visiting the chain of lakes for the
+          season, Mind Chimes Bookshop is designed to slow the afternoon down — with hand-selected
+          books for all ages, a warm cup of Rishi loose-leaf tea, and thoughtful paper goods.
+        </p>
+      </div>
+
+      <figure class="inside-banner">
+        <img
+          src={shopInterior.src}
+          width={shopInterior.width}
+          height={shopInterior.height}
+          alt="Sunlit wooden bookshelves, notebooks, and vintage Smith-Corona typewriter inside Mind Chimes Bookshop"
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+
+      <div class="offerings-grid">
+        {
+          IN_STORE_OFFERINGS.map((item, idx) => (
+            <article class="offering-card">
+              <span class="offering-card__num" aria-hidden="true">
+                0{idx + 1}
+              </span>
+              <h3>{item.title}</h3>
+              <p class="offering-card__summary">{item.summary}</p>
+              <p class="offering-card__detail">{item.detail}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Direct Contact Info -->
+  <ContactBlock />
+</BaseLayout>
+
+<style>
+  .hero {
+    background: radial-gradient(
+        circle at 82% 20%,
+        rgba(105, 170, 147, 0.14) 0%,
+        transparent 45%
+      ),
+      radial-gradient(circle at 12% 88%, rgba(197, 145, 69, 0.11) 0%, transparent 42%),
+      linear-gradient(180deg, var(--bg-linen) 0%, var(--bg-paper) 100%);
+    border-bottom: 1px solid var(--border-subtle);
+    padding-block: clamp(2.5rem, 6vw, 4.75rem);
+  }
+
+  .hero__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(2rem, 5vw, 3.75rem);
+    align-items: center;
+  }
+
+  .hero__title {
+    font-size: var(--text-3xl);
+    margin-top: 0.65rem;
+    color: var(--ink-primary);
+    max-width: 15ch;
+  }
+
+  .hero__title em {
+    font-style: italic;
+    color: var(--brand-pine);
+  }
+
+  .hero__lead {
+    margin-top: 1.2rem;
+    font-size: var(--text-lg);
+    color: var(--ink-secondary);
+    max-width: 38rem;
+    line-height: 1.6;
+  }
+
+  .hero__status-bar {
+    margin-top: 1.45rem;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 0.55rem;
+    padding: 0.52rem 0.95rem;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    background-color: var(--status-closed-bg);
+    color: var(--status-closed-ink);
+    border: 1px solid rgba(34, 42, 37, 0.08);
+  }
+
+  .hero__status-bar[data-state='open'] {
+    background-color: var(--status-open-bg);
+    color: var(--status-open-ink);
+    border-color: rgba(45, 134, 86, 0.22);
+  }
+
+  .hero__status-bar[data-state='open'] .status-pill__dot {
+    background-color: var(--status-open-dot);
+    box-shadow: 0 0 0 3px rgba(45, 134, 86, 0.2);
+  }
+
+  .hero__status-bar[data-state='holiday'] {
+    background-color: var(--status-holiday-bg);
+    color: var(--status-holiday-ink);
+    border-color: rgba(201, 123, 30, 0.25);
+  }
+
+  .hero__status-bar[data-state='holiday'] .status-pill__dot {
+    background-color: var(--status-holiday-dot);
+  }
+
+  .hero__actions {
+    margin-top: 1.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem 1rem;
+  }
+
+  .hero__phone {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--brand-pine);
+    padding: 0.4rem 0.25rem;
+    text-decoration: none;
+    border-bottom: 1px solid var(--brand-brass);
+  }
+
+  .hero__phone:hover {
+    color: var(--brand-sage);
+  }
+
+  .hero__frame {
+    margin: 0;
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background-color: var(--bg-pine);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-lift);
+  }
+
+  .hero__img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .hero__caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    padding: 0.85rem 1.2rem;
+    background-color: var(--bg-pine);
+    color: var(--ink-on-dark);
+    font-size: var(--text-xs);
+    border-top: 2px solid var(--brand-brass);
+  }
+
+  .hero__caption-street {
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+
+  .hero__caption-hours {
+    color: var(--brand-brass-light);
+  }
+
+  .visit-bento {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: clamp(1.25rem, 2.5vw, 1.85rem);
+    align-items: start;
+  }
+
+  .visit-bento__right {
+    display: grid;
+    gap: clamp(1.25rem, 2.5vw, 1.6rem);
+  }
+
+  .arrival-note {
+    padding: clamp(1.35rem, 2.5vw, 1.85rem);
+  }
+
+  .arrival-note h3 {
+    font-size: 1.2rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .arrival-note ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  .arrival-note li {
+    padding-left: 0.95rem;
+    border-left: 2px solid var(--brand-brass);
+  }
+
+  .arrival-note strong {
+    color: var(--ink-primary);
+  }
+
+  .inside-banner {
+    margin: 0;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+  }
+
+  .inside-banner img {
+    width: 100%;
+    max-height: 24rem;
+    object-fit: cover;
+  }
+
+  .offerings-grid {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1.25rem;
+  }
+
+  .offering-card {
+    padding: 1.45rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--brand-seafoam);
+  }
+
+  .offering-card__num {
+    display: inline-block;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--brand-brass);
+    margin-bottom: 0.45rem;
+  }
+
+  .offering-card h3 {
+    font-size: 1.2rem;
+  }
+
+  .offering-card__summary {
+    margin-top: 0.55rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--brand-pine);
+  }
+
+  .offering-card__detail {
+    margin-top: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+  }
+
+  @media (min-width: 58rem) {
+    .hero__grid {
+      grid-template-columns: 1.15fr 0.95fr;
+    }
+
+    .visit-bento {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

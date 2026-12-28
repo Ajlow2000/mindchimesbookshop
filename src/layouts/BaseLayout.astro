@@ -1,0 +1,204 @@
+---
+import '@fontsource/newsreader/400.css';
+import '@fontsource/newsreader/500.css';
+import '@fontsource/newsreader/600.css';
+import '@fontsource/newsreader/400-italic.css';
+import '@fontsource/dm-sans/400.css';
+import '@fontsource/dm-sans/500.css';
+import '@fontsource/dm-sans/700.css';
+
+import '../styles/tokens.css';
+import '../styles/global.css';
+
+import AnnouncementBar from '../components/AnnouncementBar.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { PARTNERS, SHOP } from '../data/shop';
+import { SCHEDULE_CONFIG } from '../data/hours';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${SHOP.name} — ${SHOP.tagline}`,
+  description = SHOP.description,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, SHOP.siteUrl).toString();
+
+const daySchemaNames: Record<string, string> = {
+  monday: 'Monday',
+  tuesday: 'Tuesday',
+  wednesday: 'Wednesday',
+  thursday: 'Thursday',
+  friday: 'Friday',
+  saturday: 'Saturday',
+  sunday: 'Sunday',
+};
+
+const openingHoursSpecification = SCHEDULE_CONFIG.regularHours
+  .filter((d) => d.open && d.close)
+  .map((d) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: daySchemaNames[d.day],
+    opens: d.open,
+    closes: d.close,
+  }));
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'BookStore',
+  name: SHOP.name,
+  slogan: SHOP.tagline,
+  description: SHOP.description,
+  url: SHOP.siteUrl,
+  telephone: SHOP.contact.phoneDisplay,
+  email: SHOP.contact.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: SHOP.address.street,
+    postOfficeBoxNumber: SHOP.address.poBox,
+    addressLocality: SHOP.address.city,
+    addressRegion: SHOP.address.state,
+    postalCode: SHOP.address.zip,
+    addressCountry: SHOP.address.country,
+  },
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: SHOP.coordinates.lat,
+    longitude: SHOP.coordinates.lng,
+  },
+  openingHoursSpecification,
+  sameAs: PARTNERS.map((p) => p.url),
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#244336" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content={SHOP.name} />
+    <meta property="og:locale" content="en_US" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <AnnouncementBar />
+    <SiteHeader />
+    <main id="main">
+      <slot />
+    </main>
+    <SiteFooter />
+
+    <script>
+      import {
+        getBannerNotice,
+        getShopStatus,
+        getUpcomingHolidays,
+        getWeeklyScheduleRows,
+        formatDateRange,
+        formatHoursRange,
+      } from '../lib/schedule';
+      import { SCHEDULE_CONFIG } from '../data/hours';
+
+      const now = new Date();
+      const status = getShopStatus(now, SCHEDULE_CONFIG);
+      const banner = getBannerNotice(now, SCHEDULE_CONFIG, 14);
+      const weeklyRows = getWeeklyScheduleRows(now, SCHEDULE_CONFIG);
+      const upcomingHolidays = getUpcomingHolidays(now, SCHEDULE_CONFIG);
+
+      // Update live status pills (header, hero, hours card)
+      document.querySelectorAll<HTMLElement>('[data-live-status]').forEach((el) => {
+        el.dataset.state = status.state;
+        const badgeEl = el.querySelector<HTMLElement>('[data-status-badge]');
+        const detailEl = el.querySelector<HTMLElement>('[data-status-detail]');
+        if (badgeEl) badgeEl.textContent = status.badgeText;
+        if (detailEl) detailEl.textContent = status.detailText;
+      });
+
+      // Update top announcement bar dynamically for current date
+      const bar = document.querySelector<HTMLElement>('[data-announcement-bar]');
+      if (bar) {
+        if (banner) {
+          bar.hidden = false;
+          const labelEl = bar.querySelector<HTMLElement>('[data-banner-label]');
+          const textEl = bar.querySelector<HTMLElement>('[data-banner-text]');
+          if (labelEl) labelEl.textContent = banner.label;
+          if (textEl) textEl.textContent = banner.text;
+        } else {
+          bar.hidden = true;
+        }
+      }
+
+      // Highlight today's row & reflect any active seasonal schedule
+      weeklyRows.forEach((row) => {
+        document
+          .querySelectorAll<HTMLElement>(`[data-day-row="${row.day}"]`)
+          .forEach((rowEl) => {
+            rowEl.dataset.today = row.isToday ? 'true' : 'false';
+            const hoursEl = rowEl.querySelector<HTMLElement>('[data-day-hours]');
+            if (hoursEl) hoursEl.textContent = row.hoursLabel;
+          });
+      });
+
+      // Filter out past holidays and mark active holiday notices
+      document.querySelectorAll<HTMLElement>('[data-holiday-list]').forEach((listEl) => {
+        const limit = Number(listEl.dataset.holidayLimit || '0');
+        const visible = limit > 0 ? upcomingHolidays.slice(0, limit) : upcomingHolidays;
+        const emptyEl = listEl.parentElement?.querySelector<HTMLElement>('[data-holiday-empty]');
+
+        if (visible.length === 0) {
+          listEl.hidden = true;
+          if (emptyEl) emptyEl.hidden = false;
+          return;
+        }
+
+        listEl.hidden = false;
+        if (emptyEl) emptyEl.hidden = true;
+
+        listEl.innerHTML = visible
+          .map((h) => {
+            const isActive =
+              status.todayDateKey >= h.startDate && status.todayDateKey <= h.endDate;
+            const dateText = formatDateRange(h.startDate, h.endDate);
+            const statusText =
+              h.status === 'closed'
+                ? 'Closed'
+                : formatHoursRange(h.open ?? null, h.close ?? null);
+            const noteHtml = h.note ? `<p class="holiday-item__note">${h.note}</p>` : '';
+            const activeBadge = isActive
+              ? '<span class="holiday-item__active">In Effect</span>'
+              : '';
+            return `
+              <li class="holiday-item" data-holiday-status="${h.status}" data-active="${isActive}">
+                <div class="holiday-item__top">
+                  <div class="holiday-item__title-wrap">
+                    <span class="holiday-item__label">${h.label}</span>
+                    ${activeBadge}
+                  </div>
+                  <span class="holiday-item__status">${statusText}</span>
+                </div>
+                <p class="holiday-item__date">${dateText}</p>
+                ${noteHtml}
+              </li>
+            `;
+          })
+          .join('');
+      });
+    </script>
+  </body>
+</html>

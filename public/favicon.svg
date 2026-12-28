@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#FAF7F2"/>
+  <!-- Fermata resonance arc & dot -->
+  <path d="M21 15C24.5 9.5 39.5 9.5 43 15" stroke="#529963" stroke-width="2.75" stroke-linecap="round"/>
+  <circle cx="32" cy="14.5" r="2.2" fill="#529963"/>
+  <!-- Left seafoam book -->
+  <rect x="12" y="29" width="11" height="24" rx="1.5" fill="#69AA93"/>
+  <rect x="12" y="33" width="11" height="3.2" fill="#4E5652"/>
+  <rect x="12" y="47.5" width="11" height="1.6" fill="#4E5652"/>
+  <!-- Center tall forest sage book -->
+  <rect x="25.5" y="20" width="13" height="33" rx="1.5" fill="#529963"/>
+  <rect x="25.5" y="24" width="13" height="2.2" fill="#4E5652"/>
+  <rect x="29" y="29.5" width="6" height="11" rx="0.8" fill="#4E5652"/>
+  <rect x="25.5" y="45.5" width="13" height="2" fill="#4E5652"/>
+  <!-- Right charcoal book with teal bookmark -->
+  <rect x="41" y="25" width="11" height="28" rx="1.5" fill="#585E5A"/>
+  <path d="M43.5 25H47.5V35.5L45.5 33.5L43.5 35.5V25Z" fill="#69AA93"/>
+  <rect x="41" y="45" width="11" height="3.2" fill="#69AA93"/>
+</svg>
