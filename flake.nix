@@ -34,7 +34,7 @@
           };
 
           nodejs = pkgs.nodejs_22;
-          npmDepsHash = "sha256-LUB30USOnR1coqSBIXByEKHief3DpWuTYtvJLNiWBkg=";
+          npmDepsHash = "sha256-GdQMgeKkkSUyblKnC236spyWMyGH5gqyqnswGdMwxAk=";
           npmFlags = [ "--ignore-scripts" ];
 
           env = {

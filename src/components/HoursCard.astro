@@ -142,11 +142,15 @@ const upcomingHolidays = getUpcomingHolidays(
 
 <style>
   .hours-card {
-    padding: clamp(1.5rem, 3vw, 2.35rem);
+    padding: clamp(1.25rem, 3vw, 2.35rem);
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.75rem 2.5rem;
     align-items: start;
+  }
+
+  .hours-card > * {
+    min-width: 0;
   }
 
   .hours-card__weekly {

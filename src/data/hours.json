@@ -1,6 +1,4 @@
 {
-  "timezone": "America/Chicago",
-  "timezoneLabel": "Central Time",
   "regularSummary": "Tuesday – Saturday, 10:00 AM – 4:00 PM",
   "regularHours": [
     {
@@ -16,7 +14,7 @@
       "label": "Tuesday",
       "shortLabel": "Tue",
       "closed": false,
-      "open": "10:00",
+      "open": "11:00",
       "close": "16:00"
     },
     {
@@ -62,7 +60,6 @@
   ],
   "seasonalSchedules": [
     {
-      "id": "winter-2026-2027",
       "label": "Winter Schedule",
       "startDate": "2026-12-01",
       "endDate": "2027-03-16",
@@ -81,69 +78,52 @@
           "open": "",
           "close": ""
         }
-      ]
+      ],
+      "id": "winter-2026-2027"
     }
   ],
   "holidaySchedule": [
     {
-      "id": "new-years-eve-2026",
       "label": "New Year's Eve",
       "startDate": "2026-12-31",
       "endDate": "2026-12-31",
       "status": "modified",
       "open": "10:00",
       "close": "14:00",
-      "note": "Early holiday closing at 2:00 PM."
+      "note": "Early holiday closing at 2:00 PM.",
+      "id": "new-years-eve-2026"
     },
     {
-      "id": "new-years-day-2027",
       "label": "New Year's Day",
       "startDate": "2027-01-01",
       "endDate": "2027-01-01",
       "status": "closed",
       "open": "",
       "close": "",
-      "note": "Closed for the New Year holiday. Winter hours resume Saturday, Jan 2."
+      "note": "Closed for the New Year holiday. Winter hours resume Saturday, Jan 2.",
+      "id": "new-years-day-2027"
     },
     {
-      "id": "independence-day-2027",
-      "label": "Independence Day",
-      "startDate": "2027-07-04",
-      "endDate": "2027-07-04",
-      "status": "closed",
-      "open": "",
-      "close": "",
-      "note": "Closed for the Fourth of July."
-    },
-    {
-      "id": "thanksgiving-break-2027",
-      "label": "Thanksgiving Break",
-      "startDate": "2027-11-24",
-      "endDate": "2027-11-29",
-      "status": "closed",
-      "open": "",
-      "close": "",
-      "note": "Closed for Thanksgiving week."
-    },
-    {
-      "id": "christmas-eve-2027",
       "label": "Christmas Eve",
       "startDate": "2027-12-24",
       "endDate": "2027-12-24",
       "status": "modified",
       "open": "10:00",
       "close": "14:00",
-      "note": "Open for last-minute holiday shopping until 2:00 PM."
+      "note": "Open for last-minute holiday shopping until 2:00 PM.",
+      "id": "christmas-eve-2027"
     },
     {
-      "id": "christmas-day-2027",
       "label": "Christmas Day",
       "startDate": "2027-12-25",
       "endDate": "2027-12-25",
       "status": "closed",
       "open": "",
       "close": "",
-      "note": "Closed for Christmas Day."
+      "note": "Closed for Christmas Day.",
+      "id": "christmas-day-2027"
     }
-  ]
+  ],
+  "timezone": "America/Chicago",
+  "timezoneLabel": "Central Time"
 }
