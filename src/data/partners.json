@@ -11,7 +11,7 @@
         "Full profit margin credited to Mind Chimes",
         "Browse curated lists, bestsellers, and gift ideas"
       ],
-      "ctaLabel": "Shop Print Books on Bookshop.org",
+      "ctaLabel": "Shop Books",
       "url": "https://bookshop.org/shop/mindchimesbookshop",
       "accent": "sage"
     },
@@ -26,7 +26,7 @@
         "Monthly memberships, gift bundles, and a la carte titles",
         "Every credit and purchase supports Mind Chimes"
       ],
-      "ctaLabel": "Explore Audiobooks on Libro.fm",
+      "ctaLabel": "Browse Audio",
       "url": "https://libro.fm/explore?bookstore=mindchimes",
       "accent": "brass"
     }

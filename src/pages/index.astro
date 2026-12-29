@@ -6,7 +6,6 @@ import PartnerCards from '../components/PartnerCards.astro';
 
 import storefrontSign from '../assets/storefront-sign.jpg';
 import shopInterior from '../assets/shop-interior.png';
-import whimsicalCottage from '../assets/logo-whimsical-color.jpg';
 
 import { IN_STORE_OFFERINGS, SHOP } from '../data/shop';
 import { SCHEDULE_CONFIG } from '../data/hours';
@@ -127,24 +126,13 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
   <!-- Find Us (Location & Map) -->
   <section class="section section--linen" id="location" aria-labelledby="find-us-section-heading">
     <div class="container">
-      <div class="location-intro">
-        <div class="section-header location-intro__copy">
-          <p class="eyebrow">Location &amp; Directions</p>
-          <h2 id="find-us-section-heading">Find Us in {SHOP.address.neighborhood}</h2>
-          <p>
-            Located right on Superior Street in the heart of Three Lakes — stop in for a browse and
-            a fresh cup of loose-leaf tea.
-          </p>
-        </div>
-        <img
-          src={whimsicalCottage.src}
-          width={whimsicalCottage.width}
-          height={whimsicalCottage.height}
-          alt="Illustrated Mind Chimes Bookshop cottage in Three Lakes, Wisconsin"
-          class="location-intro__art"
-          loading="lazy"
-          decoding="async"
-        />
+      <div class="section-header">
+        <p class="eyebrow">Location &amp; Directions</p>
+        <h2 id="find-us-section-heading">Find Us in {SHOP.address.neighborhood}</h2>
+        <p>
+          Located right on Superior Street in the heart of Three Lakes — stop in for a browse and a
+          fresh cup of loose-leaf tea.
+        </p>
       </div>
 
       <LocationMapCard tallMap={true} />
@@ -336,27 +324,6 @@ const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
     margin-top: 0.5rem;
     font-size: var(--text-sm);
     color: var(--ink-secondary);
-  }
-
-  .location-intro {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.5rem 2.5rem;
-    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
-  }
-
-  .location-intro__copy {
-    margin-bottom: 0;
-    flex: 1 1 22rem;
-  }
-
-  .location-intro__art {
-    width: clamp(9.5rem, 18vw, 13rem);
-    height: auto;
-    mix-blend-mode: multiply;
-    flex-shrink: 0;
   }
 
   @media (min-width: 58rem) {
