@@ -16,7 +16,6 @@ import {
 const FIXTURE_CONFIG: ScheduleConfig = {
   timezone: 'America/Chicago',
   timezoneLabel: 'Central Time',
-  regularSummary: 'Tuesday – Saturday, 10:00 AM – 4:00 PM',
   regularHours: [
     { day: 'monday', label: 'Monday', shortLabel: 'Mon', closed: true, open: '', close: '' },
     { day: 'tuesday', label: 'Tuesday', shortLabel: 'Tue', closed: false, open: '10:00', close: '16:00' },

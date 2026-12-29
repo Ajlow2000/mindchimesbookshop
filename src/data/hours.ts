@@ -38,7 +38,6 @@ export interface HolidayNotice {
 export interface ScheduleConfig {
   timezone: string;
   timezoneLabel: string;
-  regularSummary: string;
   regularHours: DayHours[];
   holidaySchedule: HolidayNotice[];
 }

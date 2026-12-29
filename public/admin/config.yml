@@ -46,11 +46,6 @@ collections:
         file: src/data/hours.json
         format: json
         fields:
-          - label: Hours Summary
-            name: regularSummary
-            widget: string
-            hint: Short summary shown on the hero photo (e.g., "Tuesday – Saturday, 10:00 AM – 4:00 PM").
-
           - label: Weekly Operating Hours
             name: regularHours
             widget: list
