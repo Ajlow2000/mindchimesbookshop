@@ -46,18 +46,18 @@ collections:
         file: src/data/hours.json
         format: json
         fields:
-          - label: Normal Hours Summary
+          - label: Hours Summary
             name: regularSummary
             widget: string
-            hint: Short summary of normal operating hours (e.g., "Tuesday – Saturday, 10:00 AM – 4:00 PM").
+            hint: Short summary shown on the hero photo (e.g., "Tuesday – Saturday, 10:00 AM – 4:00 PM").
 
-          - label: 1. Weekly Operating Hours (Normal Schedule)
+          - label: Weekly Operating Hours
             name: regularHours
             widget: list
             allow_add: false
             allow_delete: false
             summary: '{{fields.label}}'
-            hint: Your standard week-to-week operating hours outside of seasonal schedules and holidays.
+            hint: Your week-to-week operating hours. Toggle days Closed or adjust times anytime hours change.
             fields:
               - label: Day Key
                 name: day
@@ -87,80 +87,11 @@ collections:
                 time_format: 'HH:mm'
                 required: false
 
-          - label: 2. Seasonal Schedules (e.g., Winter Schedule)
-            name: seasonalSchedules
-            widget: list
-            required: false
-            summary: '{{fields.label}} ({{fields.startDate}} to {{fields.endDate}})'
-            hint: Automatically overrides Weekly Operating Hours between Start Date and End Date (including across New Year, like Dec 1 – Mar 16).
-            fields:
-              - label: Schedule Name
-                name: label
-                widget: string
-                hint: e.g., "Winter Schedule"
-              - label: Start Date
-                name: startDate
-                widget: datetime
-                format: 'YYYY-MM-DD'
-                date_format: 'YYYY-MM-DD'
-                time_format: false
-              - label: End Date
-                name: endDate
-                widget: datetime
-                format: 'YYYY-MM-DD'
-                date_format: 'YYYY-MM-DD'
-                time_format: false
-              - label: Short Hours Summary (Optional)
-                name: summary
-                widget: string
-                required: false
-                hint: e.g., "Thursday – Saturday, 10:00 AM – 4:00 PM" (auto-generated if left blank).
-              - label: Customer Note (Optional)
-                name: note
-                widget: string
-                required: false
-                hint: e.g., "Open Thursday through Saturday for the winter season. Regular hours resume March 17."
-              - label: Days That Change From Normal Hours
-                name: overrides
-                widget: list
-                summary: '{{fields.day}}'
-                hint: Only add the days that differ from your Normal Schedule (for example, mark Tuesday and Wednesday Closed).
-                fields:
-                  - label: Day of Week
-                    name: day
-                    widget: select
-                    options:
-                      - { label: Monday, value: monday }
-                      - { label: Tuesday, value: tuesday }
-                      - { label: Wednesday, value: wednesday }
-                      - { label: Thursday, value: thursday }
-                      - { label: Friday, value: friday }
-                      - { label: Saturday, value: saturday }
-                      - { label: Sunday, value: sunday }
-                  - label: Closed
-                    name: closed
-                    widget: boolean
-                    default: false
-                  - label: Open Time (Leave Blank if Closed)
-                    name: open
-                    widget: datetime
-                    format: 'HH:mm'
-                    date_format: false
-                    time_format: 'HH:mm'
-                    required: false
-                  - label: Close Time (Leave Blank if Closed)
-                    name: close
-                    widget: datetime
-                    format: 'HH:mm'
-                    date_format: false
-                    time_format: 'HH:mm'
-                    required: false
-
-          - label: 3. Observed Holidays & Special Hours
+          - label: Observed Holidays & Special Hours
             name: holidaySchedule
             widget: list
             summary: '{{fields.label}} ({{fields.startDate}} — {{fields.status}})'
-            hint: Takes highest priority over both Normal and Seasonal hours. Past holidays hide automatically.
+            hint: Overrides Weekly Operating Hours on the listed dates. Past holidays hide automatically.
             fields:
               - label: Holiday / Closure Name
                 name: label

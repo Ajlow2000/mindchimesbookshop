@@ -1,4 +1,5 @@
 ---
+import logoBwImg from '../assets/logo-blackwhite.png';
 import { SHOP } from '../data/shop';
 
 const year = new Date().getFullYear();
@@ -7,15 +8,15 @@ const year = new Date().getFullYear();
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <div class="site-footer__brand">
-      <svg class="site-footer__mark" width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M21 15C24.5 9.5 39.5 9.5 43 15" stroke="#C59145" stroke-width="3" stroke-linecap="round" />
-        <circle cx="32" cy="14.5" r="2.4" fill="#C59145" />
-        <rect x="12" y="29" width="11" height="24" rx="1.5" fill="#69AA93" />
-        <rect x="25.5" y="20" width="13" height="33" rx="1.5" fill="#529963" />
-        <rect x="41" y="25" width="11" height="28" rx="1.5" fill="#D5DFD8" />
-      </svg>
-      <p class="site-footer__name">{SHOP.name}</p>
-      <p class="site-footer__tagline">{SHOP.tagline}</p>
+      <img
+        src={logoBwImg.src}
+        width={logoBwImg.width}
+        height={logoBwImg.height}
+        alt={`${SHOP.name} — ${SHOP.tagline}`}
+        class="site-footer__logo"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
 
     <div class="site-footer__rule" aria-hidden="true"></div>
@@ -50,32 +51,18 @@ const year = new Date().getFullYear();
     align-items: center;
   }
 
-  .site-footer__mark {
-    margin-bottom: 0.6rem;
-  }
-
-  .site-footer__name {
-    font-family: var(--font-serif);
-    font-size: 1.35rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    color: var(--ink-on-dark);
-    line-height: 1.2;
-  }
-
-  .site-footer__tagline {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: var(--text-sm);
-    color: var(--brand-brass-light);
-    margin-top: 0.2rem;
+  .site-footer__logo {
+    width: min(15.5rem, 68vw);
+    height: auto;
+    filter: brightness(0) invert(0.96);
+    opacity: 0.94;
   }
 
   .site-footer__rule {
     width: 3.5rem;
     height: 1px;
     background-color: rgba(197, 145, 69, 0.45);
-    margin-block: 1.35rem;
+    margin-block: 1.45rem;
   }
 
   .site-footer__meta {

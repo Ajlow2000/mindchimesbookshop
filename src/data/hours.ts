@@ -20,27 +20,6 @@ export interface DayHours {
   close?: string | null;
 }
 
-export interface SeasonalDayOverride {
-  day: DayKey;
-  closed?: boolean;
-  open?: string | null;
-  close?: string | null;
-}
-
-export interface SeasonalSchedule {
-  id?: string;
-  label: string;
-  /** Inclusive YYYY-MM-DD in America/Chicago */
-  startDate: string;
-  /** Inclusive YYYY-MM-DD in America/Chicago */
-  endDate: string;
-  /** Optional short summary (e.g., "Thursday – Saturday, 10:00 AM – 4:00 PM") */
-  summary?: string;
-  note?: string;
-  /** Day-level overrides for this seasonal period (CMS-friendly list) */
-  overrides?: SeasonalDayOverride[];
-}
-
 export interface HolidayNotice {
   id?: string;
   label: string;
@@ -61,7 +40,6 @@ export interface ScheduleConfig {
   timezoneLabel: string;
   regularSummary: string;
   regularHours: DayHours[];
-  seasonalSchedules: SeasonalSchedule[];
   holidaySchedule: HolidayNotice[];
 }
 

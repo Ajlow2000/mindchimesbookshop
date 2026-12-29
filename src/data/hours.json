@@ -58,30 +58,6 @@
       "close": ""
     }
   ],
-  "seasonalSchedules": [
-    {
-      "label": "Winter Schedule",
-      "startDate": "2026-12-01",
-      "endDate": "2027-03-16",
-      "summary": "Thursday – Saturday, 10:00 AM – 4:00 PM",
-      "note": "Open Thursday through Saturday for the winter season. Regular Tuesday–Saturday hours resume March 17.",
-      "overrides": [
-        {
-          "day": "tuesday",
-          "closed": true,
-          "open": "",
-          "close": ""
-        },
-        {
-          "day": "wednesday",
-          "closed": true,
-          "open": "",
-          "close": ""
-        }
-      ],
-      "id": "winter-2026-2027"
-    }
-  ],
   "holidaySchedule": [
     {
       "label": "New Year's Eve",

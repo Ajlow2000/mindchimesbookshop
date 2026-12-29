@@ -6,14 +6,13 @@ import PartnerCards from '../components/PartnerCards.astro';
 
 import storefrontSign from '../assets/storefront-sign.jpg';
 import shopInterior from '../assets/shop-interior.png';
+import whimsicalCottage from '../assets/logo-whimsical-color.jpg';
 
 import { IN_STORE_OFFERINGS, SHOP } from '../data/shop';
 import { SCHEDULE_CONFIG } from '../data/hours';
-import { getActiveHoursSummary, getShopStatus } from '../lib/schedule';
+import { getShopStatus } from '../lib/schedule';
 
-const now = new Date();
-const initialStatus = getShopStatus(now, SCHEDULE_CONFIG);
-const initialHoursSummary = getActiveHoursSummary(now, SCHEDULE_CONFIG);
+const initialStatus = getShopStatus(new Date(), SCHEDULE_CONFIG);
 ---
 
 <BaseLayout>
@@ -58,9 +57,7 @@ const initialHoursSummary = getActiveHoursSummary(now, SCHEDULE_CONFIG);
           />
           <figcaption class="hero__caption">
             <span class="hero__caption-street">{SHOP.address.street}</span>
-            <span class="hero__caption-hours" data-active-hours-summary>
-              {initialHoursSummary}
-            </span>
+            <span class="hero__caption-hours">{SCHEDULE_CONFIG.regularSummary}</span>
           </figcaption>
         </figure>
       </div>
@@ -74,8 +71,8 @@ const initialHoursSummary = getActiveHoursSummary(now, SCHEDULE_CONFIG);
         <p class="eyebrow">Plan Your Visit</p>
         <h2 id="visit-section-heading">Hours &amp; Holiday Schedule</h2>
         <p>
-          Stop by downtown Three Lakes to browse the shelves in person. Regular hours, seasonal
-          updates, and our upcoming holiday schedule are kept current right here.
+          Stop by downtown Three Lakes to browse the shelves in person. Weekly operating hours and
+          our upcoming holiday schedule are kept current right here.
         </p>
       </div>
 
@@ -130,13 +127,24 @@ const initialHoursSummary = getActiveHoursSummary(now, SCHEDULE_CONFIG);
   <!-- Find Us (Location & Map) -->
   <section class="section section--linen" id="location" aria-labelledby="find-us-section-heading">
     <div class="container">
-      <div class="section-header">
-        <p class="eyebrow">Location &amp; Directions</p>
-        <h2 id="find-us-section-heading">Find Us in {SHOP.address.neighborhood}</h2>
-        <p>
-          Located right on Superior Street in the heart of Three Lakes — stop in for a browse and a
-          fresh cup of loose-leaf tea.
-        </p>
+      <div class="location-intro">
+        <div class="section-header location-intro__copy">
+          <p class="eyebrow">Location &amp; Directions</p>
+          <h2 id="find-us-section-heading">Find Us in {SHOP.address.neighborhood}</h2>
+          <p>
+            Located right on Superior Street in the heart of Three Lakes — stop in for a browse and
+            a fresh cup of loose-leaf tea.
+          </p>
+        </div>
+        <img
+          src={whimsicalCottage.src}
+          width={whimsicalCottage.width}
+          height={whimsicalCottage.height}
+          alt="Illustrated Mind Chimes Bookshop cottage in Three Lakes, Wisconsin"
+          class="location-intro__art"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
 
       <LocationMapCard tallMap={true} />
@@ -328,6 +336,27 @@ const initialHoursSummary = getActiveHoursSummary(now, SCHEDULE_CONFIG);
     margin-top: 0.5rem;
     font-size: var(--text-sm);
     color: var(--ink-secondary);
+  }
+
+  .location-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem 2.5rem;
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .location-intro__copy {
+    margin-bottom: 0;
+    flex: 1 1 22rem;
+  }
+
+  .location-intro__art {
+    width: clamp(9.5rem, 18vw, 13rem);
+    height: auto;
+    mix-blend-mode: multiply;
+    flex-shrink: 0;
   }
 
   @media (min-width: 58rem) {

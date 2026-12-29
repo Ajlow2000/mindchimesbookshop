@@ -4,10 +4,8 @@ import { SCHEDULE_CONFIG, type ScheduleConfig } from '../data/hours.ts';
 import {
   formatDateRange,
   formatTime12h,
-  getActiveHoursSummary,
   getShopStatus,
   getUpcomingHolidays,
-  getUpcomingSeasonalSchedules,
   getWeeklyScheduleRows,
 } from './schedule.ts';
 
@@ -27,20 +25,6 @@ const FIXTURE_CONFIG: ScheduleConfig = {
     { day: 'friday', label: 'Friday', shortLabel: 'Fri', closed: false, open: '10:00', close: '16:00' },
     { day: 'saturday', label: 'Saturday', shortLabel: 'Sat', closed: false, open: '10:00', close: '16:00' },
     { day: 'sunday', label: 'Sunday', shortLabel: 'Sun', closed: true, open: '', close: '' },
-  ],
-  seasonalSchedules: [
-    {
-      id: 'winter-2026-2027',
-      label: 'Winter Schedule',
-      startDate: '2026-12-01',
-      endDate: '2027-03-16',
-      summary: 'Thursday – Saturday, 10:00 AM – 4:00 PM',
-      note: 'Open Thursday through Saturday for the winter season.',
-      overrides: [
-        { day: 'tuesday', closed: true, open: '', close: '' },
-        { day: 'wednesday', closed: true, open: '', close: '' },
-      ],
-    },
   ],
   holidaySchedule: [
     {
@@ -116,65 +100,32 @@ test('formatDateRange formats single days, same-month spans, and cross-year span
   assert.equal(formatDateRange('2026-12-01', '2027-03-16'), 'Dec 1, 2026 – Mar 16, 2027');
 });
 
-test('regular operating hours apply outside Winter Schedule (April Tuesday 11:30 AM CDT)', () => {
+test('getShopStatus reports Open Now during Tuesday-Saturday 10am-4pm Central Time', () => {
   const aprilTuesday = new Date('2027-04-06T16:30:00Z');
   const status = getShopStatus(aprilTuesday, FIXTURE_CONFIG);
 
   assert.equal(status.state, 'open');
   assert.equal(status.badgeText, 'Open Now');
   assert.equal(status.detailText, 'Open until 4 PM');
-  assert.equal(status.activeSeasonal, null);
-  assert.equal(getActiveHoursSummary(aprilTuesday, FIXTURE_CONFIG), FIXTURE_CONFIG.regularSummary);
+  assert.equal(status.todayWeekday, 'tuesday');
 });
 
-test('regular operating hours resume immediately after Winter Schedule ends (Mar 17, 2027)', () => {
-  const dayAfterWinter = new Date('2027-03-17T16:00:00Z');
-  const status = getShopStatus(dayAfterWinter, FIXTURE_CONFIG);
-
-  assert.equal(status.state, 'open');
-  assert.equal(status.activeSeasonal, null);
-  assert.equal(getUpcomingSeasonalSchedules(dayAfterWinter, FIXTURE_CONFIG).length, 0);
-});
-
-test('Winter Schedule (Dec 1 – Mar 16) closes Tuesday & Wednesday and keeps Thu–Sat open', () => {
-  const winterTuesday = new Date('2027-01-12T17:30:00Z');
-  const status = getShopStatus(winterTuesday, FIXTURE_CONFIG);
-
-  assert.equal(status.state, 'closed');
-  assert.equal(status.activeSeasonal?.label, 'Winter Schedule');
-  assert.equal(status.nextOpenText, 'Opens Thursday at 10 AM');
-
-  const rows = getWeeklyScheduleRows(winterTuesday, FIXTURE_CONFIG);
-  assert.equal(rows.find((r) => r.day === 'tuesday')?.hoursLabel, 'Closed');
-  assert.equal(rows.find((r) => r.day === 'tuesday')?.isModifiedBySeason, true);
-  assert.equal(rows.find((r) => r.day === 'wednesday')?.hoursLabel, 'Closed');
-  assert.equal(rows.find((r) => r.day === 'thursday')?.hoursLabel, '10 AM – 4 PM');
-
-  assert.match(
-    getActiveHoursSummary(winterTuesday, FIXTURE_CONFIG),
-    /Winter Schedule: Thursday – Saturday/,
-  );
-
-  const winterThursday = new Date('2027-01-14T17:30:00Z');
-  assert.equal(getShopStatus(winterThursday, FIXTURE_CONFIG).state, 'open');
-});
-
-test('observed holiday overrides active Winter Schedule (New Year Day Friday Jan 1, 2027)', () => {
-  const newYearsDay = new Date('2027-01-01T17:00:00Z');
-  const status = getShopStatus(newYearsDay, FIXTURE_CONFIG);
-
-  assert.equal(status.state, 'holiday');
-  assert.equal(status.badgeText, "Closed · New Year's Day");
-  assert.equal(status.nextOpenText, 'Opens tomorrow at 10 AM');
-});
-
-test('getShopStatus reports Closed Now on Sunday and points to next open day', () => {
+test('getShopStatus reports Closed Now on Sunday and points to Tuesday opening', () => {
   const aprilSunday = new Date('2027-04-11T18:00:00Z');
   const status = getShopStatus(aprilSunday, FIXTURE_CONFIG);
 
   assert.equal(status.state, 'closed');
   assert.equal(status.badgeText, 'Closed Now');
   assert.equal(status.detailText, 'Opens Tuesday at 10 AM');
+});
+
+test('observed holiday overrides regular hours (New Year Day Friday Jan 1, 2027)', () => {
+  const newYearsDay = new Date('2027-01-01T17:00:00Z');
+  const status = getShopStatus(newYearsDay, FIXTURE_CONFIG);
+
+  assert.equal(status.state, 'holiday');
+  assert.equal(status.badgeText, "Closed · New Year's Day");
+  assert.equal(status.nextOpenText, 'Opens tomorrow at 10 AM');
 });
 
 test('getShopStatus respects modified holiday hours (Christmas Eve 10am-2pm)', () => {
@@ -196,19 +147,6 @@ test('getShopStatus respects multi-day Thanksgiving Break closure', () => {
   assert.equal(status.state, 'holiday');
   assert.equal(status.badgeText, 'Closed · Thanksgiving Break');
   assert.match(status.detailText, /Opens Tuesday at 10 AM/);
-});
-
-test('getUpcomingSeasonalSchedules surfaces upcoming schedules before they begin', () => {
-  const november = new Date('2026-11-15T18:00:00Z');
-  const upcoming = getUpcomingSeasonalSchedules(november, FIXTURE_CONFIG);
-  assert.equal(upcoming.length, 1);
-  assert.equal(upcoming[0].label, 'Winter Schedule');
-  assert.equal(upcoming[0].isActive, false);
-  assert.equal(upcoming[0].dateRangeText, 'Dec 1, 2026 – Mar 16, 2027');
-
-  const december = new Date('2026-12-28T18:00:00Z');
-  const active = getUpcomingSeasonalSchedules(december, FIXTURE_CONFIG);
-  assert.equal(active[0].isActive, true);
 });
 
 test('getUpcomingHolidays excludes past holidays and sorts chronologically', () => {

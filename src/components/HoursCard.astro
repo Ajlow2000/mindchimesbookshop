@@ -5,7 +5,6 @@ import {
   formatHoursRange,
   getShopStatus,
   getUpcomingHolidays,
-  getUpcomingSeasonalSchedules,
   getWeeklyScheduleRows,
 } from '../lib/schedule';
 
@@ -19,8 +18,6 @@ const { compact = false, showHolidaySection = true } = Astro.props;
 const now = new Date();
 const status = getShopStatus(now, SCHEDULE_CONFIG);
 const rows = getWeeklyScheduleRows(now, SCHEDULE_CONFIG);
-const upcomingSeasonals = getUpcomingSeasonalSchedules(now, SCHEDULE_CONFIG);
-const activeSeasonal = upcomingSeasonals.find((s) => s.isActive) ?? null;
 
 const limit = compact ? 3 : 0;
 const upcomingHolidays = getUpcomingHolidays(
@@ -40,10 +37,8 @@ const upcomingHolidays = getUpcomingHolidays(
   <div class="hours-card__weekly">
     <div class="hours-card__header">
       <div>
-        <p class="eyebrow">Weekly Operating Hours</p>
-        <h2 id="hours-heading" data-weekly-heading>
-          {activeSeasonal ? activeSeasonal.label : 'Regular Schedule'}
-        </h2>
+        <p class="eyebrow">Store Hours</p>
+        <h2 id="hours-heading">Weekly Schedule</h2>
       </div>
       <p class="hours-card__tz">{SCHEDULE_CONFIG.timezoneLabel}</p>
     </div>
@@ -56,20 +51,6 @@ const upcomingHolidays = getUpcomingHolidays(
       </div>
     </div>
 
-    <div class="hours-card__seasonal" data-active-seasonal hidden={!activeSeasonal}>
-      <div class="hours-card__seasonal-top">
-        <strong data-active-seasonal-title>
-          {activeSeasonal ? `${activeSeasonal.label} in Effect` : ''}
-        </strong>
-        <span class="hours-card__seasonal-dates" data-active-seasonal-dates>
-          {activeSeasonal?.dateRangeText ?? ''}
-        </span>
-      </div>
-      <p class="hours-card__seasonal-note" data-active-seasonal-note>
-        {activeSeasonal?.note || `Normal hours: ${SCHEDULE_CONFIG.regularSummary}`}
-      </p>
-    </div>
-
     <dl class="hours-list">
       {
         rows.map((row) => (
@@ -78,7 +59,6 @@ const upcomingHolidays = getUpcomingHolidays(
             data-day-row={row.day}
             data-today={row.isToday ? 'true' : 'false'}
             data-closed={row.open ? 'false' : 'true'}
-            data-seasonal-modified={row.isModifiedBySeason ? 'true' : 'false'}
           >
             <dt class="hours-list__day">
               <span>{row.label}</span>
@@ -91,10 +71,6 @@ const upcomingHolidays = getUpcomingHolidays(
         ))
       }
     </dl>
-
-    <p class="hours-card__regular-footnote" data-regular-footnote hidden={!activeSeasonal}>
-      Normal operating hours: <strong>{SCHEDULE_CONFIG.regularSummary}</strong>
-    </p>
   </div>
 
   {
@@ -221,40 +197,6 @@ const upcomingHolidays = getUpcomingHolidays(
     font-weight: 700;
   }
 
-  .hours-card__seasonal {
-    padding: 0.85rem 1rem;
-    border-radius: var(--radius-md);
-    background-color: var(--bg-pine-soft);
-    border: 1px solid rgba(74, 140, 90, 0.2);
-    border-left: 3px solid var(--brand-sage);
-    font-size: var(--text-sm);
-    display: grid;
-    gap: 0.3rem;
-  }
-
-  .hours-card__seasonal-top {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.25rem 0.75rem;
-  }
-
-  .hours-card__seasonal-top strong {
-    color: var(--brand-pine);
-  }
-
-  .hours-card__seasonal-dates {
-    font-size: var(--text-xs);
-    font-weight: 600;
-    color: var(--brand-sage);
-  }
-
-  .hours-card__seasonal-note {
-    font-size: var(--text-xs);
-    color: var(--ink-secondary);
-  }
-
   .hours-list {
     margin: 0;
     display: grid;
@@ -313,17 +255,6 @@ const upcomingHolidays = getUpcomingHolidays(
 
   .hours-list__row[data-closed='true']:not([data-today='true']) .hours-list__time {
     color: var(--ink-muted);
-  }
-
-  .hours-card__regular-footnote {
-    font-size: var(--text-xs);
-    color: var(--ink-muted);
-    padding-top: 0.35rem;
-  }
-
-  .hours-card__regular-footnote strong {
-    color: var(--ink-secondary);
-    font-weight: 600;
   }
 
   .hours-card__right {

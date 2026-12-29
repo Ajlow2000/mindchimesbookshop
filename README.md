@@ -44,7 +44,7 @@ When you're ready to switch to the custom domain `www.mindchimesbookshop.com`:
 
 Content lives in plain JSON files versioned in Git:
 - [`src/data/banner.json`](src/data/banner.json) — optional top announcement banner (manually toggled on/off in the CMS).
-- [`src/data/hours.json`](src/data/hours.json) — regular weekly hours, seasonal overrides, and holiday closures/modified hours (evaluated in `America/Chicago` Central Time).
+- [`src/data/hours.json`](src/data/hours.json) — weekly operating hours and observed holiday closures/modified hours (evaluated in `America/Chicago` Central Time).
 - [`src/data/shop.json`](src/data/shop.json) — shop name, tagline, SEO description, and in-store offerings.
 - [`src/data/contact.json`](src/data/contact.json) — phone, email, address, map coordinates, and local community link.
 - [`src/data/partners.json`](src/data/partners.json) — Bookshop.org & Libro.fm partner cards and links.
